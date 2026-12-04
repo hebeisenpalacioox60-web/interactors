@@ -1,0 +1,2698 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>高一数学精讲 · 三角函数图像与变换 平板教学交互器</title>
+  <style>
+    :root {
+      --bg: #F8FAFC;
+      --card: #FFFFFF;
+      --border: #E2E8F0;
+      --border-dark: #CBD5E1;
+      --text: #0F172A;
+      --muted: #64748B;
+      --blue: #2563EB;
+      --blue-bg: #EFF6FF;
+      --blue-bd: #BFDBFE;
+      --orange: #D97706;
+      --orange-bg: #FFFBEB;
+      --emerald: #059669;
+      --emerald-bg: #ECFDF5;
+      --red: #DC2626;
+      --red-bg: #FEF2F2;
+      --purple: #7C3AED;
+      --purple-bg: #F5F3FF;
+      --radius: 12px;
+      --shadow: 0 4px 10px -2px rgba(15, 23, 42, 0.06), 0 2px 4px -2px rgba(15, 23, 42, 0.04);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Header */
+    header {
+      background: #FFFFFF;
+      border-bottom: 1px solid var(--border);
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+      z-index: 20;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+
+    .app-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .app-badge {
+      background: var(--blue-bg);
+      color: var(--blue);
+      border: 1px solid var(--blue-bd);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 5px;
+      background: #F1F5F9;
+      padding: 4px;
+      border-radius: 10px;
+      overflow-x: auto;
+    }
+
+    .tab-btn {
+      min-height: 40px;
+      padding: 6px 13px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: #FFFFFF;
+      color: var(--blue);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1);
+    }
+
+    .pen-toggle-btn {
+      min-height: 44px;
+      padding: 6px 14px;
+      border-radius: 10px;
+      border: 1px solid #FECACA;
+      background: var(--red-bg);
+      color: var(--red);
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .pen-toggle-btn.active {
+      background: var(--red);
+      color: #FFFFFF;
+      border-color: var(--red);
+      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.22);
+    }
+
+    /* Main Workspace */
+    .workspace {
+      flex: 1;
+      display: flex;
+      overflow: hidden;
+      min-height: 0;
+    }
+
+    /* Canvas Container (Left ~63%) */
+    .canvas-container {
+      flex: 1;
+      position: relative;
+      background: #FFFFFF;
+      margin: 12px 6px 12px 12px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      min-width: 0;
+      min-height: 320px;
+    }
+
+    canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+    }
+
+    #mathCanvas {
+      z-index: 2;
+      cursor: grab;
+    }
+
+    #mathCanvas.dragging {
+      cursor: grabbing;
+    }
+
+    #annotationCanvas {
+      z-index: 6;
+      pointer-events: none;
+    }
+
+    #annotationCanvas.active {
+      pointer-events: auto;
+      cursor: crosshair;
+    }
+
+    /* HUD */
+    .canvas-hud {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      pointer-events: none;
+      z-index: 4;
+      flex-wrap: wrap;
+    }
+
+    .hud-pill {
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+    }
+
+    .hud-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--blue);
+      flex-shrink: 0;
+    }
+
+    .hud-sub {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .hud-hint {
+      background: rgba(248, 250, 252, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Floating Annotation Toolbar */
+    .pen-toolbar {
+      position: absolute;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(255, 255, 255, 0.97);
+      border: 1px solid var(--border-dark);
+      border-radius: 14px;
+      padding: 6px 10px;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.14);
+      z-index: 10;
+    }
+
+    .pen-toolbar.visible {
+      display: flex;
+    }
+
+    .pen-tool-btn {
+      min-width: 44px;
+      height: 44px;
+      padding: 0 10px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: #F8FAFC;
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .pen-tool-btn.active {
+      border-color: var(--text);
+      background: #E2E8F0;
+    }
+
+    .swatch {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.25);
+    }
+
+    .pen-divider {
+      width: 1px;
+      height: 26px;
+      background: var(--border-dark);
+      margin: 0 2px;
+    }
+
+    /* Right Control Panel */
+    .control-panel {
+      width: 410px;
+      flex-shrink: 0;
+      margin: 12px 12px 12px 6px;
+      background: var(--card);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .panel-section {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .panel-section.active {
+      display: flex;
+    }
+
+    .card {
+      background: #F8FAFC;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .card.white {
+      background: #FFFFFF;
+    }
+
+    .card-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.2px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .formula-box {
+      background: var(--blue-bg);
+      border: 1px solid var(--blue-bd);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .formula-main {
+      font-family: "Cambria Math", "Times New Roman", serif;
+      font-size: 18px;
+      font-weight: 700;
+      color: #1E3A8A;
+      line-height: 1.35;
+    }
+
+    .formula-sub {
+      font-family: "Cambria Math", "Times New Roman", serif;
+      font-size: 14.5px;
+      color: #1D4ED8;
+      line-height: 1.35;
+    }
+
+    /* Touch Buttons & Capsules */
+    .seg-group {
+      display: flex;
+      gap: 6px;
+      background: #E2E8F0;
+      padding: 4px;
+      border-radius: 10px;
+    }
+
+    .seg-btn {
+      flex: 1;
+      min-height: 42px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .seg-btn.active {
+      background: #FFFFFF;
+      color: var(--blue);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .pill-btn {
+      min-height: 38px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border-dark);
+      background: #FFFFFF;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.12s;
+    }
+
+    .pill-btn.active {
+      background: var(--blue);
+      color: #FFFFFF;
+      border-color: var(--blue);
+    }
+
+    .action-btn {
+      min-height: 44px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--blue-bd);
+      background: var(--blue-bg);
+      color: var(--blue);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .action-btn.primary {
+      background: var(--blue);
+      color: #FFFFFF;
+      border-color: var(--blue);
+    }
+
+    .action-btn.neutral {
+      background: #FFFFFF;
+      color: var(--text);
+      border-color: var(--border-dark);
+    }
+
+    /* Touch Range Sliders */
+    .slider-block {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-bottom: 6px;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .slider-block:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .slider-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .slider-val {
+      font-family: "Cambria Math", Consolas, monospace;
+      color: var(--blue);
+      background: var(--blue-bg);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 36px;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 8px;
+      border-radius: 999px;
+      background: #CBD5E1;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--blue);
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.4);
+      margin-top: -9px;
+    }
+
+    input[type="range"]::-moz-range-track {
+      height: 8px;
+      border-radius: 999px;
+      background: #CBD5E1;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--blue);
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.4);
+    }
+
+    /* Info Grids & Conclusion Cards */
+    .kv-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .kv-item {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .kv-label {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .kv-value {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      font-family: "Cambria Math", "Segoe UI", sans-serif;
+    }
+
+    .note-box {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--blue);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--text);
+    }
+
+    .trap-box {
+      background: var(--red-bg);
+      border: 1px solid #FECACA;
+      border-left: 4px solid var(--red);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: #991B1B;
+    }
+
+    .success-box {
+      background: var(--emerald-bg);
+      border: 1px solid #A7F3D0;
+      border-left: 4px solid var(--emerald);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 14.5px;
+      font-weight: 700;
+      line-height: 1.5;
+      color: #065F46;
+    }
+
+    /* Toggle Switch Row */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 44px;
+      padding: 6px 10px;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .toggle-row input[type="checkbox"] {
+      width: 22px;
+      height: 22px;
+      accent-color: var(--blue);
+      cursor: pointer;
+    }
+
+    /* Step List in Lab 3 & Lab 4 */
+    .step-item {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: all 0.15s;
+    }
+
+    .step-item.active {
+      border-color: var(--blue);
+      background: var(--blue-bg);
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.1);
+    }
+
+    .step-item.error-step {
+      border-color: #FCA5A5;
+      background: #FEF2F2;
+    }
+
+    .step-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .step-body {
+      font-size: 14px;
+      line-height: 1.5;
+      color: #334155;
+      font-family: "Cambria Math", "PingFang SC", sans-serif;
+    }
+
+    /* Portrait / Narrow Screen */
+    @media (max-width: 920px) {
+      .workspace {
+        flex-direction: column;
+      }
+      .canvas-container {
+        margin: 8px 10px 4px 10px;
+        flex: 1 1 54%;
+      }
+      .control-panel {
+        width: auto;
+        margin: 4px 10px 10px 10px;
+        flex: 1 1 46%;
+      }
+      .app-title .app-badge {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-left">
+      <div class="app-title">
+        <span>📐 三角函数图像与变换</span>
+        <span class="app-badge">离线平板交互器</span>
+      </div>
+      <nav class="nav-tabs" id="navTabs">
+        <button class="tab-btn active" data-lab="1">① 单位圆 → 正余弦与正切</button>
+        <button class="tab-btn" data-lab="2">② 四参数变换 A·ω·φ·k</button>
+        <button class="tab-btn" data-lab="3">③ 两种变换路径对比</button>
+        <button class="tab-btn" data-lab="4">④ 由图求式与自主拟合</button>
+      </nav>
+    </div>
+    <button id="penToggleBtn" class="pen-toggle-btn" type="button">
+      <span>✏️ 圈画批注</span>
+    </button>
+  </header>
+
+  <main class="workspace">
+    <div class="canvas-container" id="canvasContainer">
+      <div class="canvas-hud">
+        <div class="hud-pill">
+          <span class="hud-dot" id="hudDot"></span>
+          <span id="hudMain">y = sin x</span>
+          <span class="hud-sub" id="hudSub">拖动单位圆动点 P 或右侧曲线</span>
+        </div>
+        <div class="hud-hint" id="hudHint">👆 支持手指直接拖拽画布动点</div>
+      </div>
+
+      <canvas id="mathCanvas"></canvas>
+      <canvas id="annotationCanvas"></canvas>
+
+      <div class="pen-toolbar" id="penToolbar">
+        <button class="pen-tool-btn active" data-pen-color="#DC2626" data-pen-width="3.5" title="红笔">
+          <span class="swatch" style="background:#DC2626;"></span>
+        </button>
+        <button class="pen-tool-btn" data-pen-color="#2563EB" data-pen-width="3.5" title="蓝笔">
+          <span class="swatch" style="background:#2563EB;"></span>
+        </button>
+        <button class="pen-tool-btn" data-pen-color="#059669" data-pen-width="3.5" title="绿笔">
+          <span class="swatch" style="background:#059669;"></span>
+        </button>
+        <button class="pen-tool-btn" data-pen-color="rgba(250, 204, 21, 0.45)" data-pen-width="14" title="黄色荧光笔">
+          <span class="swatch" style="background:#FACC15;"></span>
+        </button>
+        <div class="pen-divider"></div>
+        <button class="pen-tool-btn" id="btnUndoPen" type="button" title="撤销上一笔">↩ 撤销</button>
+        <button class="pen-tool-btn" id="btnClearPen" type="button" title="清空笔迹">🗑 清空</button>
+        <div class="pen-divider"></div>
+        <button class="pen-tool-btn" id="btnExitPen" type="button" title="返回交互模式">✕</button>
+      </div>
+    </div>
+
+    <aside class="control-panel" id="controlPanel">
+      <!-- LAB 1: Unit Circle to Trig Curves -->
+      <section class="panel-section active" id="labPanel1">
+        <div class="card">
+          <div class="card-title">选择三角函数</div>
+          <div class="seg-group" id="lab1FuncGroup">
+            <button class="seg-btn active" data-fn="sin">y = sin x</button>
+            <button class="seg-btn" data-fn="cos">y = cos x</button>
+            <button class="seg-btn" data-fn="tan">y = tan x</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="slider-block">
+            <div class="slider-head">
+              <span>角 θ（弧度 / 角度）</span>
+              <span class="slider-val" id="l1ThetaLabel">π/3 (60°)</span>
+            </div>
+            <input type="range" id="l1ThetaSlider" min="-6.2831853" max="6.2831853" step="0.0174533" value="1.04719755">
+            <div style="display:flex; gap:8px; margin-top:2px;">
+              <button class="action-btn primary" id="l1PlayBtn" style="flex:1;" type="button">▶ 自动旋转演示</button>
+              <button class="action-btn neutral" id="l1ResetBtn" type="button">↺ 复位</button>
+            </div>
+          </div>
+          <div class="card-title" style="margin-top:4px;">常用特殊角一键定位</div>
+          <div class="pill-row" id="l1Presets"></div>
+        </div>
+
+        <div class="kv-grid" id="l1ReadoutGrid">
+          <div class="kv-item">
+            <span class="kv-label">正弦值 sin θ（红线纵坐标）</span>
+            <span class="kv-value" style="color:var(--red);" id="l1SinVal">√3 / 2</span>
+          </div>
+          <div class="kv-item">
+            <span class="kv-label">余弦值 cos θ（绿线横坐标）</span>
+            <span class="kv-value" style="color:var(--emerald);" id="l1CosVal">1 / 2</span>
+          </div>
+          <div class="kv-item">
+            <span class="kv-label">正切值 tan θ（紫线截距）</span>
+            <span class="kv-value" style="color:var(--purple);" id="l1TanVal">√3</span>
+          </div>
+          <div class="kv-item">
+            <span class="kv-label">动点 P(cos θ, sin θ)</span>
+            <span class="kv-value" id="l1PtVal">(0.50, 0.87)</span>
+          </div>
+        </div>
+
+        <div class="note-box" id="l1PropBox"></div>
+        <div class="trap-box" id="l1TrapBox"></div>
+      </section>
+
+      <!-- LAB 2: 4-Parameter Lab -->
+      <section class="panel-section" id="labPanel2">
+        <div class="card">
+          <div class="card-title">
+            <span>母函数类型</span>
+            <button class="pill-btn" id="l2ResetBtn" type="button">↺ 恢复母函数</button>
+          </div>
+          <div class="seg-group" id="l2BaseGroup">
+            <button class="seg-btn active" data-base="sin">y = A sin(ωx + φ) + k</button>
+            <button class="seg-btn" data-base="cos">y = A cos(ωx + φ) + k</button>
+          </div>
+        </div>
+
+        <div class="formula-box">
+          <div class="formula-main" id="l2FormulaMain">y = sin(x)</div>
+          <div class="formula-sub" id="l2FormulaFactored">提公因式形式：y = sin(x)</div>
+        </div>
+
+        <div class="card">
+          <div class="slider-block">
+            <div class="slider-head">
+              <span>振幅参数 A（纵向伸缩 / 翻转）</span>
+              <span class="slider-val" id="l2AVal">1</span>
+            </div>
+            <input type="range" id="l2ASlider" min="-3" max="3" step="0.5" value="1">
+            <div class="pill-row" data-param="A"></div>
+          </div>
+
+          <div class="slider-block">
+            <div class="slider-head">
+              <span>角频率 ω（周期伸缩，反着来）</span>
+              <span class="slider-val" id="l2WVal">1</span>
+            </div>
+            <input type="range" id="l2WSlider" min="0.5" max="4" step="0.5" value="1">
+            <div class="pill-row" data-param="W"></div>
+          </div>
+
+          <div class="slider-block">
+            <div class="slider-head">
+              <span>初相 φ（左右平移量看 −φ/ω）</span>
+              <span class="slider-val" id="l2PhiVal">0</span>
+            </div>
+            <input type="range" id="l2PhiSlider" min="-3.14159265" max="3.14159265" step="0.26179939" value="0">
+            <div class="pill-row" data-param="Phi"></div>
+          </div>
+
+          <div class="slider-block">
+            <div class="slider-head">
+              <span>偏置 k（上下平移 / 平衡中线）</span>
+              <span class="slider-val" id="l2KVal">0</span>
+            </div>
+            <input type="range" id="l2KSlider" min="-2" max="2" step="0.5" value="0">
+            <div class="pill-row" data-param="K"></div>
+          </div>
+        </div>
+
+        <label class="toggle-row">
+          <span>📍 高亮「五点法」关键点（一个周期）</span>
+          <input type="checkbox" id="l2FivePtsToggle" checked>
+        </label>
+        <label class="toggle-row">
+          <span>📏 显示振幅边界线与中线 y = k</span>
+          <input type="checkbox" id="l2BandToggle" checked>
+        </label>
+
+        <div class="kv-grid">
+          <div class="kv-item">
+            <span class="kv-label">最小正周期 T = 2π / |ω|</span>
+            <span class="kv-value" id="l2PeriodVal">2π</span>
+          </div>
+          <div class="kv-item">
+            <span class="kv-label">值域 [k−|A|, k+|A|]</span>
+            <span class="kv-value" id="l2RangeVal">[−1, 1]</span>
+          </div>
+          <div class="kv-item">
+            <span class="kv-label">对称轴（k ∈ Z）</span>
+            <span class="kv-value" id="l2AxisVal">x = π/2 + kπ</span>
+          </div>
+          <div class="kv-item">
+            <span class="kv-label">对称中心（k ∈ Z）</span>
+            <span class="kv-value" id="l2CenterVal">(kπ, 0)</span>
+          </div>
+        </div>
+
+        <div class="trap-box" id="l2TrapBox"></div>
+      </section>
+
+      <!-- LAB 3: Two Transformation Paths -->
+      <section class="panel-section" id="labPanel3">
+        <div class="card">
+          <div class="card-title">高频必考母题（点击切换）</div>
+          <div class="pill-row" id="l3ProblemPills"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">选择变换路径</div>
+          <div class="seg-group" id="l3RouteGroup">
+            <button class="seg-btn active" data-route="shiftFirst">路线 A：先平移 → 后伸缩</button>
+            <button class="seg-btn" data-route="scaleFirst">路线 B：先伸缩 → 后平移</button>
+          </div>
+          <label class="toggle-row" style="margin-top:4px;">
+            <span style="color:var(--red);">⚡ 叠加显示常见错解曲线（红虚线）</span>
+            <input type="checkbox" id="l3WrongToggle" checked>
+          </label>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>分步演播控制</span>
+            <button class="action-btn primary" id="l3PlayBtn" style="min-height:36px; padding:4px 12px; font-size:13px;" type="button">▶ 动画一步步变过去</button>
+          </div>
+          <div id="l3StepList" style="display:flex; flex-direction:column; gap:8px;"></div>
+        </div>
+
+        <div class="trap-box" id="l3TrapBox"></div>
+      </section>
+
+      <!-- LAB 4: Graph Reading & Fitting Challenge -->
+      <section class="panel-section" id="labPanel4">
+        <div class="card">
+          <div class="card-title">学习模式</div>
+          <div class="seg-group" id="l4ModeGroup">
+            <button class="seg-btn active" data-mode="guide">📖 分步读图讲解</button>
+            <button class="seg-btn" data-mode="challenge">🎯 自主拟合闯关</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">选择题目（共 5 题，由浅入深）</div>
+          <div class="pill-row" id="l4QuizPills"></div>
+          <div class="note-box" id="l4QuestionPrompt" style="margin-top:4px;"></div>
+        </div>
+
+        <!-- Guide Mode Steps -->
+        <div id="l4GuideBox" style="display:flex; flex-direction:column; gap:8px;"></div>
+
+        <!-- Challenge Mode Controls -->
+        <div id="l4ChallengeBox" style="display:none; flex-direction:column; gap:10px;">
+          <div class="formula-box">
+            <div class="formula-main" id="l4UserExpr">当前尝试：y = sin(x)</div>
+            <div class="formula-sub" id="l4MatchInfo">拖动滑块，让蓝色实线与虚线目标曲线完全重合</div>
+          </div>
+
+          <div id="l4SuccessBanner" class="success-box" style="display:none;"></div>
+
+          <div class="card">
+            <div class="slider-block">
+              <div class="slider-head"><span>振幅 A</span><span class="slider-val" id="l4AVal">1</span></div>
+              <input type="range" id="l4ASlider" min="-3" max="3" step="0.5" value="1">
+            </div>
+            <div class="slider-block">
+              <div class="slider-head"><span>角频率 ω</span><span class="slider-val" id="l4WVal">1</span></div>
+              <input type="range" id="l4WSlider" min="0.5" max="4" step="0.5" value="1">
+            </div>
+            <div class="slider-block">
+              <div class="slider-head"><span>初相 φ</span><span class="slider-val" id="l4PhiVal">0</span></div>
+              <input type="range" id="l4PhiSlider" min="-3.14159265" max="3.14159265" step="0.26179939" value="0">
+            </div>
+            <div class="slider-block">
+              <div class="slider-head"><span>偏置 k</span><span class="slider-val" id="l4KVal">0</span></div>
+              <input type="range" id="l4KSlider" min="-2" max="2" step="0.5" value="0">
+            </div>
+            <div style="display:flex; gap:8px; margin-top:4px;">
+              <button class="action-btn neutral" id="l4ResetUserBtn" style="flex:1;" type="button">↺ 重置滑块</button>
+              <button class="action-btn" id="l4RevealBtn" style="flex:1;" type="button">💡 核对标准答案</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const PI = Math.PI;
+      const TAU = 2 * Math.PI;
+
+      // ---------- Utility: Exact Pi Fraction Formatting ----------
+      function gcd(a, b) {
+        a = Math.abs(a);
+        b = Math.abs(b);
+        while (b) {
+          const t = b;
+          b = a % b;
+          a = t;
+        }
+        return a || 1;
+      }
+
+      function formatNum(v) {
+        if (Math.abs(v) < 1e-9) return '0';
+        const r = Math.round(v * 2) / 2;
+        if (Math.abs(v - r) < 1e-6) {
+          return r < 0 ? '−' + Math.abs(r) : String(r);
+        }
+        const s = v.toFixed(2).replace(/\.?0+$/, '');
+        return v < 0 ? '−' + s.replace('-', '') : s;
+      }
+
+      function formatPi(rad) {
+        if (Math.abs(rad) < 1e-6) return '0';
+        const ratio = rad / PI;
+        const n = Math.round(ratio * 12);
+        if (Math.abs(ratio - n / 12) < 1e-4) {
+          if (n === 0) return '0';
+          const sign = n < 0 ? '−' : '';
+          const absN = Math.abs(n);
+          const g = gcd(absN, 12);
+          const num = absN / g;
+          const den = 12 / g;
+          const numStr = num === 1 ? 'π' : `${num}π`;
+          return den === 1 ? `${sign}${numStr}` : `${sign}${numStr}/${den}`;
+        }
+        const dec = ratio.toFixed(2);
+        return (ratio < 0 ? '−' + dec.replace('-', '') : dec) + 'π';
+      }
+
+      function formatLinearArg(w, phi) {
+        const wStr = Math.abs(w - 1) < 1e-6 ? 'x' : (Math.abs(w - 0.5) < 1e-6 ? '0.5x' : `${formatNum(w)}x`);
+        if (Math.abs(phi) < 1e-5) return wStr;
+        const absPhiStr = formatPi(Math.abs(phi));
+        return phi > 0 ? `${wStr} + ${absPhiStr}` : `${wStr} − ${absPhiStr}`;
+      }
+
+      function formatTrigExpr(base, A, w, phi, k) {
+        let aPart = '';
+        if (Math.abs(A - 1) < 1e-6) aPart = '';
+        else if (Math.abs(A + 1) < 1e-6) aPart = '−';
+        else aPart = formatNum(A);
+
+        const arg = formatLinearArg(w, phi);
+        let kPart = '';
+        if (Math.abs(k) > 1e-6) {
+          kPart = k > 0 ? ` + ${formatNum(k)}` : ` − ${formatNum(Math.abs(k))}`;
+        }
+        return `y = ${aPart}${base}(${arg})${kPart}`;
+      }
+
+      function formatFactoredExpr(base, A, w, phi, k) {
+        let aPart = '';
+        if (Math.abs(A - 1) < 1e-6) aPart = '';
+        else if (Math.abs(A + 1) < 1e-6) aPart = '−';
+        else aPart = formatNum(A);
+
+        const kPart = Math.abs(k) > 1e-6 ? (k > 0 ? ` + ${formatNum(k)}` : ` − ${formatNum(Math.abs(k))}`) : '';
+        if (Math.abs(w - 1) < 1e-6) {
+          return `提公因式形式：${formatTrigExpr(base, A, w, phi, k)}`;
+        }
+        const shift = phi / w;
+        let inner = 'x';
+        if (Math.abs(shift) > 1e-5) {
+          inner = shift > 0 ? `x + ${formatPi(shift)}` : `x − ${formatPi(Math.abs(shift))}`;
+        }
+        const wStr = formatNum(w);
+        return `提公因式形式：y = ${aPart}${base}[${wStr}(${inner})]${kPart}`;
+      }
+
+      // Exact radical values for multiples of pi/6 & pi/4
+      function exactTrigText(theta) {
+        let m = Math.round((theta / PI) * 12);
+        const isExact = Math.abs(theta / PI - m / 12) < 1e-4;
+        if (!isExact || m % 3 !== 0 && m % 2 !== 0) {
+          const s = Math.sin(theta), c = Math.cos(theta), t = Math.tan(theta);
+          return {
+            sin: s.toFixed(2),
+            cos: c.toFixed(2),
+            tan: Math.abs(c) < 0.03 ? '不存在 (渐近线)' : t.toFixed(2)
+          };
+        }
+        const k = ((m % 24) + 24) % 24;
+        const map = {
+          0:  { sin: '0',       cos: '1',       tan: '0' },
+          2:  { sin: '1/2',     cos: '√3/2',    tan: '√3/3' },
+          3:  { sin: '√2/2',    cos: '√2/2',    tan: '1' },
+          4:  { sin: '√3/2',    cos: '1/2',     tan: '√3' },
+          6:  { sin: '1',       cos: '0',       tan: '不存在' },
+          8:  { sin: '√3/2',    cos: '−1/2',    tan: '−√3' },
+          9:  { sin: '√2/2',    cos: '−√2/2',   tan: '−1' },
+          10: { sin: '1/2',     cos: '−√3/2',   tan: '−√3/3' },
+          12: { sin: '0',       cos: '−1',      tan: '0' },
+          14: { sin: '−1/2',    cos: '−√3/2',   tan: '√3/3' },
+          15: { sin: '−√2/2',   cos: '−√2/2',   tan: '1' },
+          16: { sin: '−√3/2',   cos: '−1/2',    tan: '√3' },
+          18: { sin: '−1',      cos: '0',       tan: '不存在' },
+          20: { sin: '−√3/2',   cos: '1/2',     tan: '−√3' },
+          21: { sin: '−√2/2',   cos: '√2/2',    tan: '−1' },
+          22: { sin: '−1/2',    cos: '√3/2',    tan: '−√3/3' }
+        };
+        if (map[k]) return map[k];
+        const s = Math.sin(theta), c = Math.cos(theta), t = Math.tan(theta);
+        return { sin: s.toFixed(2), cos: c.toFixed(2), tan: Math.abs(c) < 0.03 ? '不存在' : t.toFixed(2) };
+      }
+
+      // ---------- Global State ----------
+      const state = {
+        activeLab: 1,
+        penMode: false,
+        penColor: '#DC2626',
+        penWidth: 3.5,
+        strokes: [],
+        currentStroke: null,
+
+        // Lab 1
+        l1Fn: 'sin',
+        l1Theta: PI / 3,
+        l1Playing: false,
+        l1DragTarget: null,
+
+        // Lab 2
+        l2Base: 'sin',
+        l2A: 1,
+        l2W: 1,
+        l2Phi: 0,
+        l2K: 0,
+        l2ShowFive: true,
+        l2ShowBand: true,
+        l2ProbeX: PI / 2,
+        l2Dragging: false,
+
+        // Lab 3
+        l3ProblemIdx: 0,
+        l3Route: 'shiftFirst', // 'shiftFirst' | 'scaleFirst'
+        l3Step: 0,
+        l3ShowWrong: true,
+        l3AnimTimer: null,
+        l3AnimT: 1, // 0..1 interpolation
+
+        // Lab 4
+        l4Mode: 'guide', // 'guide' | 'challenge'
+        l4QuizIdx: 0,
+        l4GuideStep: 0, // 0..4
+        l4UserA: 1,
+        l4UserW: 1,
+        l4UserPhi: 0,
+        l4UserK: 0,
+        l4Reveal: false
+      };
+
+      // ---------- Lab 3 Data: 4 Classic Path Problems ----------
+      const LAB3_PROBLEMS = [
+        {
+          id: 0,
+          label: 'sin x → sin(2x + π/3)',
+          base: 'sin',
+          targetA: 1, targetW: 2, targetPhi: PI / 3, targetK: 0,
+          wrongParams: { A: 1, w: 2, phi: 2 * PI / 3, k: 0 }, // 常见错解：先缩2倍再直接左移 π/3 => sin(2(x+π/3)) = sin(2x + 2π/3)
+          wrongDesc: '误先缩短到 1/2 得 sin(2x)，再未提公因式直接左移 π/3，错变成 sin[2(x + π/3)] = sin(2x + 2π/3)',
+          trap: '口诀：只改 x 本身！若先伸缩得到 sin(2x)，再平移必须先提公因式：sin(2x + π/3) = sin[2(x + π/6)]，因此只能向左平移 π/6，而不是 π/3！',
+          routes: {
+            shiftFirst: [
+              { title: '起点：母函数', expr: 'y = sin x', desc: '从标准正弦曲线出发。', A: 1, w: 1, phi: 0, k: 0 },
+              { title: '第 1 步：左右平移（只改 x）', expr: 'y = sin x  →  y = sin(x + π/3)', desc: '图象整体向左平移 π/3 个单位（x 替换为 x + π/3）。', A: 1, w: 1, phi: PI / 3, k: 0, shiftArrow: { x0: 0, x1: -PI / 3, label: '左移 π/3' } },
+              { title: '第 2 步：横坐标伸缩（反着来）', expr: 'y = sin(x + π/3)  →  y = sin(2x + π/3)', desc: '保持纵坐标不变，横坐标缩短到原来的 1/2（仅把 x 替换为 2x，常数 π/3 不动！）。', A: 1, w: 2, phi: PI / 3, k: 0 }
+            ],
+            scaleFirst: [
+              { title: '起点：母函数', expr: 'y = sin x', desc: '从标准正弦曲线出发。', A: 1, w: 1, phi: 0, k: 0 },
+              { title: '第 1 步：横坐标伸缩（反着来）', expr: 'y = sin x  →  y = sin(2x)', desc: '保持纵坐标不变，横坐标缩短到原来的 1/2（x 替换为 2x）。', A: 1, w: 2, phi: 0, k: 0 },
+              { title: '第 2 步：提公因式后再平移！', expr: 'y = sin(2x)  →  y = sin[2(x + π/6)] = sin(2x + π/3)', desc: '把 x 替换为 (x + π/6)，即整体向左平移 π/6 个单位（注意不是 π/3！）。', A: 1, w: 2, phi: PI / 3, k: 0, shiftArrow: { x0: 0, x1: -PI / 6, label: '左移 π/6' } }
+            ]
+          }
+        },
+        {
+          id: 1,
+          label: 'sin x → sin(2x − π/3)',
+          base: 'sin',
+          targetA: 1, targetW: 2, targetPhi: -PI / 3, targetK: 0,
+          wrongParams: { A: 1, w: 2, phi: -2 * PI / 3, k: 0 },
+          wrongDesc: '误先缩短到 1/2 得 sin(2x)，再直接右移 π/3，错变成 sin[2(x − π/3)] = sin(2x − 2π/3)',
+          trap: '“左加右减”针对的是单个 x。由 sin(2x) 变为 sin(2x − π/3) = sin[2(x − π/6)]，右移量是 π/6 而不是 π/3！',
+          routes: {
+            shiftFirst: [
+              { title: '起点：母函数', expr: 'y = sin x', desc: '从标准正弦曲线出发。', A: 1, w: 1, phi: 0, k: 0 },
+              { title: '第 1 步：向右平移 π/3', expr: 'y = sin x  →  y = sin(x − π/3)', desc: '图象向右平移 π/3 个单位（x 替换为 x − π/3）。', A: 1, w: 1, phi: -PI / 3, k: 0, shiftArrow: { x0: 0, x1: PI / 3, label: '右移 π/3' } },
+              { title: '第 2 步：横坐标缩短到 1/2', expr: 'y = sin(x − π/3)  →  y = sin(2x − π/3)', desc: '纵坐标不变，横坐标缩短到原来的 1/2（x 替换为 2x）。', A: 1, w: 2, phi: -PI / 3, k: 0 }
+            ],
+            scaleFirst: [
+              { title: '起点：母函数', expr: 'y = sin x', desc: '从标准正弦曲线出发。', A: 1, w: 1, phi: 0, k: 0 },
+              { title: '第 1 步：横坐标缩短到 1/2', expr: 'y = sin x  →  y = sin(2x)', desc: '纵坐标不变，横坐标缩短到原来的 1/2（x 替换为 2x）。', A: 1, w: 2, phi: 0, k: 0 },
+              { title: '第 2 步：向右平移 π/6', expr: 'y = sin(2x)  →  y = sin[2(x − π/6)] = sin(2x − π/3)', desc: '先提公因式 2，再向右平移 π/6 个单位。', A: 1, w: 2, phi: -PI / 3, k: 0, shiftArrow: { x0: 0, x1: PI / 6, label: '右移 π/6' } }
+            ]
+          }
+        },
+        {
+          id: 2,
+          label: 'sin x → sin(½x + π/4)',
+          base: 'sin',
+          targetA: 1, targetW: 0.5, targetPhi: PI / 4, targetK: 0,
+          wrongParams: { A: 1, w: 0.5, phi: PI / 8, k: 0 },
+          wrongDesc: '误先伸长到 2 倍得 sin(½x)，再直接左移 π/4，错变成 sin[½(x + π/4)] = sin(½x + π/8)',
+          trap: '当 ω = 1/2 < 1 时，提公因式要把分数提出来：sin(½x + π/4) = sin[½(x + π/2)]！先伸缩再平移时必须左移 π/2（反而是变大了 2 倍）！',
+          routes: {
+            shiftFirst: [
+              { title: '起点：母函数', expr: 'y = sin x', desc: '从标准正弦曲线出发。', A: 1, w: 1, phi: 0, k: 0 },
+              { title: '第 1 步：向左平移 π/4', expr: 'y = sin x  →  y = sin(x + π/4)', desc: '图象整体向左平移 π/4 个单位。', A: 1, w: 1, phi: PI / 4, k: 0, shiftArrow: { x0: 0, x1: -PI / 4, label: '左移 π/4' } },
+              { title: '第 2 步：横坐标伸长到 2 倍', expr: 'y = sin(x + π/4)  →  y = sin(0.5x + π/4)', desc: '纵坐标不变，横坐标伸长到原来的 2 倍（x 替换为 0.5x）。', A: 1, w: 0.5, phi: PI / 4, k: 0 }
+            ],
+            scaleFirst: [
+              { title: '起点：母函数', expr: 'y = sin x', desc: '从标准正弦曲线出发。', A: 1, w: 1, phi: 0, k: 0 },
+              { title: '第 1 步：横坐标伸长到 2 倍', expr: 'y = sin x  →  y = sin(0.5x)', desc: '纵坐标不变，横坐标伸长到原来的 2 倍（x 替换为 0.5x）。', A: 1, w: 0.5, phi: 0, k: 0 },
+              { title: '第 2 步：向左平移 π/2', expr: 'y = sin(0.5x)  →  y = sin[0.5(x + π/2)] = sin(0.5x + π/4)', desc: '提取系数 0.5 得 x + π/2，因此向左平移 π/2 个单位。', A: 1, w: 0.5, phi: PI / 4, k: 0, shiftArrow: { x0: 0, x1: -PI / 2, label: '左移 π/2' } }
+            ]
+          }
+        },
+        {
+          id: 3,
+          label: 'cos x → 2cos(2x − π/6)',
+          base: 'cos',
+          targetA: 2, targetW: 2, targetPhi: -PI / 6, targetK: 0,
+          wrongParams: { A: 2, w: 2, phi: -PI / 3, k: 0 },
+          wrongDesc: '误先缩横坐标得 cos(2x) 后直接右移 π/6，错变成 2cos[2(x − π/6)] = 2cos(2x − π/3)',
+          trap: '纵向伸缩（A=2）不影响 x，放在最前或最后都可以；关键仍是横坐标的平移与伸缩顺序——先伸缩后平移要提公因式 2cos[2(x − π/12)]，右移 π/12！',
+          routes: {
+            shiftFirst: [
+              { title: '起点：余弦母函数', expr: 'y = cos x', desc: '从标准余弦曲线出发。', A: 1, w: 1, phi: 0, k: 0 },
+              { title: '第 1 步：向右平移 π/6', expr: 'y = cos x  →  y = cos(x − π/6)', desc: '图象向右平移 π/6 个单位。', A: 1, w: 1, phi: -PI / 6, k: 0, shiftArrow: { x0: 0, x1: PI / 6, label: '右移 π/6' } },
+              { title: '第 2 步：横坐标缩短到 1/2', expr: 'y = cos(x − π/6)  →  y = cos(2x − π/6)', desc: '纵坐标不变，横坐标缩短到原来的 1/2。', A: 1, w: 2, phi: -PI / 6, k: 0 },
+              { title: '第 3 步：纵坐标伸长到 2 倍', expr: 'y = cos(2x − π/6)  →  y = 2cos(2x − π/6)', desc: '横坐标不变，所有点纵坐标伸长到原来的 2 倍。', A: 2, w: 2, phi: -PI / 6, k: 0 }
+            ],
+            scaleFirst: [
+              { title: '起点：余弦母函数', expr: 'y = cos x', desc: '从标准余弦曲线出发。', A: 1, w: 1, phi: 0, k: 0 },
+              { title: '第 1 步：横坐标缩短到 1/2', expr: 'y = cos x  →  y = cos(2x)', desc: '纵坐标不变，横坐标缩短到原来的 1/2。', A: 1, w: 2, phi: 0, k: 0 },
+              { title: '第 2 步：向右平移 π/12', expr: 'y = cos(2x)  →  y = cos[2(x − π/12)] = cos(2x − π/6)', desc: '先提系数 2，因此向右平移 π/12 个单位！', A: 1, w: 2, phi: -PI / 6, k: 0, shiftArrow: { x0: 0, x1: PI / 12, label: '右移 π/12' } },
+              { title: '第 3 步：纵坐标伸长到 2 倍', expr: 'y = cos(2x − π/6)  →  y = 2cos(2x − π/6)', desc: '横坐标不变，纵坐标伸长到原来的 2 倍。', A: 2, w: 2, phi: -PI / 6, k: 0 }
+            ]
+          }
+        }
+      ];
+
+      // ---------- Lab 4 Data: 5 Graph Reading & Fitting Quizzes ----------
+      const LAB4_QUIZZES = [
+        {
+          id: 0,
+          tag: '第 1 题（基础）',
+          base: 'sin',
+          A: 2, w: 2, phi: PI / 6, k: 0,
+          expr: 'y = 2sin(2x + π/6)',
+          prompt: '已知函数 y = A sin(ωx + φ)（A > 0，ω > 0，|φ| < π/2）的部分图象如图所示，其中最高点为 (π/6, 2)，相邻零点为 (5π/12, 0)。求该函数的解析式。',
+          points: [
+            { x: PI / 6, y: 2, label: '(π/6, 2)' },
+            { x: 5 * PI / 12, y: 0, label: '(5π/12, 0)' }
+          ],
+          steps: [
+            { title: 'Step 1：看波峰波谷定 A 和 k', highlight: 'band', body: '由图象知 y_max = 2，y_min = −2，对称中心在 x 轴上，故 A = (2 − (−2)) / 2 = 2，k = (2 + (−2)) / 2 = 0。' },
+            { title: 'Step 2：找区间长度定 T 和 ω', highlight: 'period', body: '最高点 (π/6, 2) 到相邻平衡零点 (5π/12, 0) 的水平距离恰好是 1/4 个周期：T/4 = 5π/12 − π/6 = π/4 ⇒ T = π，故 ω = 2π / T = 2。' },
+            { title: 'Step 3：代入最高点定 φ（最稳！）', highlight: 'point', body: '将最高点 (π/6, 2) 代入 y = 2sin(2x + φ)：sin(π/3 + φ) = 1 ⇒ π/3 + φ = π/2 + 2kπ ⇒ φ = π/6 + 2kπ。由 |φ| < π/2 得 φ = π/6。' },
+            { title: 'Step 4：得出完整解析式', highlight: 'all', body: '综上，解析式为 y = 2sin(2x + π/6)。检验 x = 5π/12 时，2·(5π/12) + π/6 = π，sin π = 0，完全吻合！' }
+          ]
+        },
+        {
+          id: 1,
+          tag: '第 2 题（负初相）',
+          base: 'sin',
+          A: 3, w: 2, phi: -PI / 3, k: 0,
+          expr: 'y = 3sin(2x − π/3)',
+          prompt: '已知 y = A sin(ωx + φ)（A > 0，ω > 0，|φ| < π/2）的最高点为 (5π/12, 3)，紧邻其后的最低点为 (11π/12, −3)。求函数解析式。',
+          points: [
+            { x: 5 * PI / 12, y: 3, label: '(5π/12, 3)' },
+            { x: 11 * PI / 12, y: -3, label: '(11π/12, −3)' }
+          ],
+          steps: [
+            { title: 'Step 1：定 A 和 k', highlight: 'band', body: 'y_max = 3，y_min = −3 ⇒ A = 3，k = 0。' },
+            { title: 'Step 2：相邻峰谷距 = T/2', highlight: 'period', body: '最高点到相邻最低点的水平距离为半个周期：T/2 = 11π/12 − 5π/12 = π/2 ⇒ T = π ⇒ ω = 2π / π = 2。' },
+            { title: 'Step 3：代入最高点定 φ', highlight: 'point', body: '代入 (5π/12, 3) 得 sin(5π/6 + φ) = 1 ⇒ 5π/6 + φ = π/2 + 2kπ ⇒ φ = −π/3 + 2kπ。结合 |φ| < π/2 得 φ = −π/3。' },
+            { title: 'Step 4：结论与验证', highlight: 'all', body: '解析式为 y = 3sin(2x − π/3)。检验：令 2x − π/3 = 3π/2 ⇒ x = 11π/12 时取最低点 −3，正确！' }
+          ]
+        },
+        {
+          id: 2,
+          tag: '第 3 题（含上下平移 k≠0）',
+          base: 'sin',
+          A: 2, w: 1, phi: PI / 4, k: 1,
+          expr: 'y = 2sin(x + π/4) + 1',
+          prompt: '已知 y = A sin(ωx + φ) + k（A > 0，ω > 0，|φ| < π/2）的最高点为 (π/4, 3)，紧邻的最低点为 (5π/4, −1)。求该函数的解析式。',
+          points: [
+            { x: PI / 4, y: 3, label: '(π/4, 3)' },
+            { x: 5 * PI / 4, y: -1, label: '(5π/4, −1)' }
+          ],
+          steps: [
+            { title: 'Step 1：用和差公式求 A 与 k', highlight: 'band', body: 'y_max = 3，y_min = −1。牢记公式：A = (y_max − y_min)/2 = (3 − (−1))/2 = 2；中线 k = (y_max + y_min)/2 = (3 + (−1))/2 = 1！' },
+            { title: 'Step 2：峰谷水平距求 T 与 ω', highlight: 'period', body: 'T/2 = 5π/4 − π/4 = π ⇒ T = 2π ⇒ ω = 2π / 2π = 1。' },
+            { title: 'Step 3：代入最高点定 φ', highlight: 'point', body: '把 (π/4, 3) 代入 y = 2sin(x + φ) + 1 得 2sin(π/4 + φ) + 1 = 3 ⇒ sin(π/4 + φ) = 1 ⇒ φ = π/4。' },
+            { title: 'Step 4：结论与验证', highlight: 'all', body: '解析式为 y = 2sin(x + π/4) + 1。注意很多同学容易把最大值 3 直接当成振幅 A，一定要先找中线 k = 1！' }
+          ]
+        },
+        {
+          id: 3,
+          tag: '第 4 题（周期拉长 ω=0.5）',
+          base: 'sin',
+          A: 1.5, w: 0.5, phi: -PI / 6, k: 0.5,
+          expr: 'y = 1.5sin(0.5x − π/6) + 0.5',
+          prompt: '已知 y = A sin(ωx + φ) + k（A > 0，ω > 0，|φ| < π/2）与中线相交于上升零点 (π/3, 0.5)，且达到最高点 (4π/3, 2)。求函数解析式。',
+          points: [
+            { x: PI / 3, y: 0.5, label: '(π/3, 0.5)' },
+            { x: 4 * PI / 3, y: 2, label: '(4π/3, 2)' }
+          ],
+          steps: [
+            { title: 'Step 1：定中线 k 与振幅 A', highlight: 'band', body: '上升过程穿过平衡点 (π/3, 0.5) 说明中线 k = 0.5；最高点纵坐标为 2，故 A = 2 − 0.5 = 1.5。' },
+            { title: 'Step 2：平衡点到波峰 = T/4', highlight: 'period', body: 'T/4 = 4π/3 − π/3 = π ⇒ T = 4π ⇒ ω = 2π / 4π = 0.5。' },
+            { title: 'Step 3：代入上升平衡点或波峰定 φ', highlight: 'point', body: '代入波峰 (4π/3, 2)：0.5·(4π/3) + φ = π/2 ⇒ 2π/3 + φ = π/2 ⇒ φ = −π/6（满足 |φ| < π/2）。' },
+            { title: 'Step 4：结论与验证', highlight: 'all', body: '解析式为 y = 1.5sin(0.5x − π/6) + 0.5。代入上升点 x = π/3 时相位为 0，刚好上升过中线！' }
+          ]
+        },
+        {
+          id: 4,
+          tag: '第 5 题（先写 cos 式 · 技巧题）',
+          base: 'cos',
+          A: 2, w: 2, phi: -PI / 3, k: -1,
+          expr: 'y = 2cos(2x − π/3) − 1',
+          prompt: '已知余弦型函数 y = A cos(ωx + φ) + k（A > 0，ω > 0，|φ| < π/2）的最高点为 (π/6, 1)，紧邻的最低点为 (2π/3, −3)。求其余弦解析式。',
+          points: [
+            { x: PI / 6, y: 1, label: '(π/6, 1)' },
+            { x: 2 * PI / 3, y: -3, label: '(2π/3, −3)' }
+          ],
+          steps: [
+            { title: 'Step 1：定 A 与 k', highlight: 'band', body: 'y_max = 1，y_min = −3 ⇒ A = (1 − (−3))/2 = 2，k = (1 + (−3))/2 = −1。' },
+            { title: 'Step 2：峰谷水平距定 T 与 ω', highlight: 'period', body: 'T/2 = 2π/3 − π/6 = π/2 ⇒ T = π ⇒ ω = 2π / π = 2。' },
+            { title: 'Step 3：余弦最高点对应相位 0！', highlight: 'point', body: '余弦函数 cos θ 在 θ = 0 处取最大值 1（比 sin 更直接！）。代入 (π/6, 1)：2·(π/6) + φ = 0 ⇒ φ = −π/3。' },
+            { title: 'Step 4：结论与验证', highlight: 'all', body: '解析式为 y = 2cos(2x − π/3) − 1。检验 x = 2π/3 时，2·(2π/3) − π/3 = π，2cos π − 1 = −3！' }
+          ]
+        }
+      ];
+
+      // ---------- Canvas & DPR Setup ----------
+      const mathCanvas = document.getElementById('mathCanvas');
+      const annCanvas = document.getElementById('annotationCanvas');
+      const container = document.getElementById('canvasContainer');
+      const mCtx = mathCanvas.getContext('2d');
+      const aCtx = annCanvas.getContext('2d');
+      let W = 800, H = 560, DPR = 1;
+
+      function resizeCanvases() {
+        const rect = container.getBoundingClientRect();
+        W = Math.max(300, rect.width);
+        H = Math.max(260, rect.height);
+        DPR = window.devicePixelRatio || 1;
+        [mathCanvas, annCanvas].forEach(c => {
+          c.width = Math.round(W * DPR);
+          c.height = Math.round(H * DPR);
+        });
+        mCtx.setTransform(DPR, 0, 0, DPR, 0, 0);
+        aCtx.setTransform(DPR, 0, 0, DPR, 0, 0);
+        redrawAll();
+      }
+
+      if (typeof ResizeObserver !== 'undefined') {
+        new ResizeObserver(resizeCanvases).observe(container);
+      } else {
+        window.addEventListener('resize', resizeCanvases);
+      }
+
+      // ---------- Drawing Helpers ----------
+      function drawArrow(ctx, x1, y1, x2, y2, color, lw = 1.6, headSize = 8) {
+        const ang = Math.atan2(y2 - y1, x2 - x1);
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = lw;
+        ctx.beginPath();
+        ctx.moveTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.moveTo(x2, y2);
+        ctx.lineTo(x2 - headSize * Math.cos(ang - Math.PI / 6), y2 - headSize * Math.sin(ang - Math.PI / 6));
+        ctx.lineTo(x2 - headSize * Math.cos(ang + Math.PI / 6), y2 - headSize * Math.sin(ang + Math.PI / 6));
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawBadge(ctx, text, x, y, bg = 'rgba(255,255,255,0.95)', bd = '#CBD5E1', fg = '#0F172A', font = '600 13px -apple-system, "Segoe UI", sans-serif') {
+        ctx.save();
+        ctx.font = font;
+        const padX = 7, padY = 4;
+        const w = ctx.measureText(text).width + padX * 2;
+        const h = 22;
+        const bx = Math.max(8, Math.min(W - w - 8, x - w / 2));
+        const by = Math.max(8, Math.min(H - h - 8, y - h / 2));
+        ctx.fillStyle = bg;
+        ctx.strokeStyle = bd;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        if (ctx.roundRect) {
+          ctx.roundRect(bx, by, w, h, 6);
+        } else {
+          ctx.rect(bx, by, w, h);
+        }
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = fg;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, bx + w / 2, by + h / 2 + 0.5);
+        ctx.restore();
+      }
+
+      function drawPoint(ctx, x, y, fill = '#DC2626', r = 6.5) {
+        ctx.save();
+        ctx.fillStyle = fill;
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(x, y, r, 0, TAU);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawCartesianPiGrid(ctx, box, xMin, xMax, yMin, yMax, piStep = PI / 2) {
+        const toPxX = x => box.x + ((x - xMin) / (xMax - xMin)) * box.w;
+        const toPxY = y => box.y + box.h - ((y - yMin) / (yMax - yMin)) * box.h;
+
+        ctx.save();
+        // Clip inside box
+        ctx.beginPath();
+        ctx.rect(box.x, box.y, box.w, box.h);
+        ctx.clip();
+
+        // Vertical grid lines at multiples of piStep
+        const kStart = Math.ceil(xMin / piStep);
+        const kEnd = Math.floor(xMax / piStep);
+        for (let k = kStart; k <= kEnd; k++) {
+          const xVal = k * piStep;
+          const px = toPxX(xVal);
+          ctx.strokeStyle = (k === 0) ? '#94A3B8' : '#F1F5F9';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(px, box.y);
+          ctx.lineTo(px, box.y + box.h);
+          ctx.stroke();
+        }
+
+        // Horizontal grid lines at integers
+        const yStart = Math.ceil(yMin);
+        const yEnd = Math.floor(yMax);
+        for (let yVal = yStart; yVal <= yEnd; yVal++) {
+          const py = toPxY(yVal);
+          ctx.strokeStyle = (yVal === 0) ? '#94A3B8' : '#F1F5F9';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(box.x, py);
+          ctx.lineTo(box.x + box.w, py);
+          ctx.stroke();
+        }
+
+        // Axes
+        const axY = Math.max(box.y + 18, Math.min(box.y + box.h - 18, toPxY(0)));
+        const axX = Math.max(box.x + 24, Math.min(box.x + box.w - 24, toPxX(0)));
+        drawArrow(ctx, box.x + 6, axY, box.x + box.w - 8, axY, '#334155', 1.6, 8);
+        drawArrow(ctx, axX, box.y + box.h - 6, axX, box.y + 8, '#334155', 1.6, 8);
+
+        ctx.font = '600 12.5px "Cambria Math", "Segoe UI", sans-serif';
+        ctx.fillStyle = '#475569';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'top';
+        ctx.fillText('O', axX - 6, axY + 5);
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText('x', box.x + box.w - 10, axY - 6);
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText('y', axX + 8, box.y + 8);
+
+        // X Ticks
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        const pxPerStep = (piStep / (xMax - xMin)) * box.w;
+        const labelSkip = pxPerStep < 52 ? 2 : 1;
+        for (let k = kStart; k <= kEnd; k++) {
+          if (k === 0 || k % labelSkip !== 0) continue;
+          const xVal = k * piStep;
+          const px = toPxX(xVal);
+          if (px < box.x + 24 || px > box.x + box.w - 26) continue;
+          ctx.strokeStyle = '#334155';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(px, axY - 4);
+          ctx.lineTo(px, axY + 4);
+          ctx.stroke();
+          ctx.fillStyle = '#475569';
+          ctx.fillText(formatPi(xVal), px, axY + 7);
+        }
+
+        // Y Ticks
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        for (let yVal = yStart; yVal <= yEnd; yVal++) {
+          if (yVal === 0) continue;
+          const py = toPxY(yVal);
+          if (py < box.y + 20 || py > box.y + box.h - 20) continue;
+          ctx.strokeStyle = '#334155';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(axX - 4, py);
+          ctx.lineTo(axX + 4, py);
+          ctx.stroke();
+          ctx.fillStyle = '#475569';
+          ctx.fillText(formatNum(yVal), axX - 8, py);
+        }
+
+        ctx.restore();
+        return { toPxX, toPxY };
+      }
+
+      function plotCurve(ctx, box, toPxX, toPxY, xMin, xMax, fn, color = '#2563EB', lw = 3, dash = []) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(box.x, box.y, box.w, box.h);
+        ctx.clip();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = lw;
+        ctx.setLineDash(dash);
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+
+        const N = Math.max(420, Math.round(box.w));
+        let penDown = false;
+        let prevY = null;
+        for (let i = 0; i <= N; i++) {
+          const x = xMin + (i / N) * (xMax - xMin);
+          const y = fn(x);
+          if (!Number.isFinite(y) || Math.abs(y) > 40) {
+            penDown = false;
+            prevY = null;
+            continue;
+          }
+          if (prevY !== null && Math.abs(y - prevY) > 6) {
+            penDown = false;
+          }
+          const px = toPxX(x);
+          const py = toPxY(y);
+          if (!penDown) {
+            ctx.moveTo(px, py);
+            penDown = true;
+          } else {
+            ctx.lineTo(px, py);
+          }
+          prevY = y;
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // ---------- Render Lab 1: Unit Circle + Trig Curve ----------
+      let lab1Geom = null;
+
+      function renderLab1() {
+        mCtx.clearRect(0, 0, W, H);
+        const topPad = 62;
+        const leftW = Math.min(W * 0.38, 380);
+        const rightBox = {
+          x: leftW + 14,
+          y: topPad,
+          w: W - leftW - 28,
+          h: H - topPad - 18
+        };
+
+        const circleCx = 12 + (leftW - 8) * 0.5;
+        const circleCy = rightBox.y + rightBox.h * 0.5;
+        const R = state.l1Fn === 'tan'
+          ? Math.min((leftW - 8) * 0.34, rightBox.h / 6.0)
+          : Math.min((leftW - 8) * 0.36, rightBox.h / 3.1);
+        const yMax = rightBox.h / (2 * R);
+        const yMin = -yMax;
+
+        // Left Unit Circle Card Background
+        mCtx.save();
+        mCtx.fillStyle = '#FAFCFF';
+        mCtx.strokeStyle = '#E2E8F0';
+        mCtx.lineWidth = 1;
+        mCtx.beginPath();
+        if (mCtx.roundRect) mCtx.roundRect(12, topPad, leftW - 8, H - topPad - 18, 10);
+        else mCtx.rect(12, topPad, leftW - 8, H - topPad - 18);
+        mCtx.fill();
+        mCtx.stroke();
+
+        // Circle Axes
+        drawArrow(mCtx, circleCx - R * 1.38, circleCy, circleCx + R * 1.38, circleCy, '#475569', 1.4, 7);
+        drawArrow(mCtx, circleCx, circleCy + R * 1.38, circleCx, circleCy - R * 1.38, '#475569', 1.4, 7);
+
+        // Unit Circle
+        mCtx.strokeStyle = '#334155';
+        mCtx.lineWidth = 2;
+        mCtx.beginPath();
+        mCtx.arc(circleCx, circleCy, R, 0, TAU);
+        mCtx.stroke();
+
+        // Tick labels 1, -1
+        mCtx.font = '600 12px "Cambria Math", sans-serif';
+        mCtx.fillStyle = '#64748B';
+        mCtx.fillText('1', circleCx + R + 6, circleCy + 14);
+        mCtx.fillText('−1', circleCx - R - 18, circleCy + 14);
+        mCtx.fillText('1', circleCx + 6, circleCy - R - 4);
+        mCtx.fillText('−1', circleCx + 6, circleCy + R + 14);
+        mCtx.fillText('O', circleCx - 14, circleCy + 14);
+
+        const th = state.l1Theta;
+        const cosT = Math.cos(th);
+        const sinT = Math.sin(th);
+        const px = circleCx + cosT * R;
+        const py = circleCy - sinT * R;
+
+        // Angle Sector Arc
+        mCtx.fillStyle = 'rgba(37, 99, 235, 0.12)';
+        mCtx.beginPath();
+        mCtx.moveTo(circleCx, circleCy);
+        const arcSteps = 48;
+        for (let i = 0; i <= arcSteps; i++) {
+          const a = (i / arcSteps) * th;
+          mCtx.lineTo(circleCx + Math.cos(a) * R * 0.28, circleCy - Math.sin(a) * R * 0.28);
+        }
+        mCtx.closePath();
+        mCtx.fill();
+
+        // Radius OP
+        mCtx.strokeStyle = '#0F172A';
+        mCtx.lineWidth = 2.2;
+        mCtx.beginPath();
+        mCtx.moveTo(circleCx, circleCy);
+        mCtx.lineTo(px, py);
+        mCtx.stroke();
+
+        // cos(theta) segment (Emerald)
+        mCtx.strokeStyle = '#059669';
+        mCtx.lineWidth = state.l1Fn === 'cos' ? 4 : 2.6;
+        mCtx.beginPath();
+        mCtx.moveTo(circleCx, circleCy);
+        mCtx.lineTo(px, circleCy);
+        mCtx.stroke();
+
+        // sin(theta) segment (Red)
+        mCtx.strokeStyle = '#DC2626';
+        mCtx.lineWidth = state.l1Fn === 'sin' ? 4 : 2.6;
+        mCtx.beginPath();
+        mCtx.moveTo(px, circleCy);
+        mCtx.lineTo(px, py);
+        mCtx.stroke();
+
+        // tan(theta) tangent line at x=1 (Purple)
+        const tanT = Math.tan(th);
+        let tanTipX = null, tanTipY = null;
+        if (Math.abs(cosT) > 0.08 && Math.abs(tanT) <= yMax * 0.96) {
+          const tx = circleCx + R;
+          const ty = circleCy - tanT * R;
+          tanTipX = tx;
+          tanTipY = ty;
+          mCtx.save();
+          mCtx.strokeStyle = '#CBD5E1';
+          mCtx.setLineDash([4, 4]);
+          mCtx.lineWidth = 1.2;
+          mCtx.beginPath();
+          mCtx.moveTo(circleCx, circleCy);
+          mCtx.lineTo(tx, ty);
+          mCtx.stroke();
+          mCtx.restore();
+
+          mCtx.strokeStyle = '#7C3AED';
+          mCtx.lineWidth = state.l1Fn === 'tan' ? 4 : 2.5;
+          mCtx.beginPath();
+          mCtx.moveTo(tx, circleCy);
+          mCtx.lineTo(tx, ty);
+          mCtx.stroke();
+          drawPoint(mCtx, tx, ty, '#7C3AED', 4.5);
+        }
+
+        drawPoint(mCtx, px, py, '#2563EB', 7.5);
+        drawBadge(mCtx, `P`, px + (cosT >= 0 ? 16 : -16), py + (sinT >= 0 ? -16 : 16), '#FFFFFF', '#2563EB', '#1E40AF');
+        drawBadge(mCtx, `单位圆 (r = 1)`, circleCx, topPad + 18, '#EFF6FF', '#BFDBFE', '#1D4ED8');
+        mCtx.restore();
+
+        // Right Graph
+        const xMin = -TAU, xMax = TAU;
+        const { toPxX, toPxY } = drawCartesianPiGrid(mCtx, rightBox, xMin, xMax, yMin, yMax, PI / 2);
+
+        // If tan, draw vertical asymptotes
+        if (state.l1Fn === 'tan') {
+          mCtx.save();
+          mCtx.strokeStyle = 'rgba(220, 38, 38, 0.45)';
+          mCtx.lineWidth = 1.4;
+          mCtx.setLineDash([6, 5]);
+          [-1.5 * PI, -0.5 * PI, 0.5 * PI, 1.5 * PI].forEach(axv => {
+            const xpx = toPxX(axv);
+            mCtx.beginPath();
+            mCtx.moveTo(xpx, rightBox.y);
+            mCtx.lineTo(xpx, rightBox.y + rightBox.h);
+            mCtx.stroke();
+          });
+          mCtx.restore();
+        }
+
+        const fnMap = { sin: Math.sin, cos: Math.cos, tan: Math.tan };
+        plotCurve(mCtx, rightBox, toPxX, toPxY, xMin, xMax, fnMap[state.l1Fn], '#2563EB', 3.2);
+
+        // Active Point on Right Curve & Projection Bridge
+        const qx = toPxX(th);
+        const yVal = fnMap[state.l1Fn](th);
+        if (Number.isFinite(yVal) && Math.abs(yVal) <= yMax * 0.96) {
+          const qy = toPxY(yVal);
+          // Projection line from unit circle to curve
+          if (state.l1Fn === 'sin') {
+            mCtx.save();
+            mCtx.strokeStyle = 'rgba(220, 38, 38, 0.55)';
+            mCtx.lineWidth = 1.6;
+            mCtx.setLineDash([6, 4]);
+            mCtx.beginPath();
+            mCtx.moveTo(px, py);
+            mCtx.lineTo(qx, qy);
+            mCtx.stroke();
+            mCtx.restore();
+          } else if (state.l1Fn === 'cos') {
+            mCtx.save();
+            mCtx.strokeStyle = 'rgba(5, 150, 105, 0.6)';
+            mCtx.lineWidth = 1.5;
+            mCtx.setLineDash([5, 4]);
+            mCtx.beginPath();
+            mCtx.moveTo(qx, toPxY(0));
+            mCtx.lineTo(qx, qy);
+            mCtx.stroke();
+            mCtx.restore();
+          } else if (state.l1Fn === 'tan' && tanTipX !== null) {
+            mCtx.save();
+            mCtx.strokeStyle = 'rgba(124, 58, 237, 0.55)';
+            mCtx.lineWidth = 1.6;
+            mCtx.setLineDash([6, 4]);
+            mCtx.beginPath();
+            mCtx.moveTo(tanTipX, tanTipY);
+            mCtx.lineTo(qx, qy);
+            mCtx.stroke();
+            mCtx.restore();
+          }
+
+          // Vertical guide on right graph
+          mCtx.save();
+          mCtx.strokeStyle = 'rgba(37, 99, 235, 0.35)';
+          mCtx.lineWidth = 1.3;
+          mCtx.setLineDash([4, 4]);
+          mCtx.beginPath();
+          mCtx.moveTo(qx, toPxY(0));
+          mCtx.lineTo(qx, qy);
+          mCtx.stroke();
+          mCtx.restore();
+
+          drawPoint(mCtx, qx, qy, '#DC2626', 7);
+          const ex = exactTrigText(th);
+          const yLabel = ex[state.l1Fn];
+          drawBadge(mCtx, `(${formatPi(th)}, ${yLabel})`, qx, qy - 22, '#FFFFFF', '#DC2626', '#B91C1C');
+        } else {
+          drawBadge(mCtx, `x = ${formatPi(th)} 处为渐近线，tan x 无意义`, rightBox.x + rightBox.w / 2, rightBox.y + 30, '#FEF2F2', '#FCA5A5', '#991B1B');
+        }
+
+        lab1Geom = { circleCx, circleCy, R, rightBox, xMin, xMax, toPxX };
+      }
+
+      // ---------- Render Lab 2: 4-Param Lab ----------
+      let lab2Geom = null;
+
+      function renderLab2() {
+        mCtx.clearRect(0, 0, W, H);
+        const box = { x: 16, y: 62, w: W - 32, h: H - 78 };
+        const xMin = -TAU, xMax = TAU;
+        const ampMax = Math.max(3.5, Math.abs(state.l2A) + Math.abs(state.l2K) + 0.8);
+        const yMin = -ampMax, yMax = ampMax;
+
+        const { toPxX, toPxY } = drawCartesianPiGrid(mCtx, box, xMin, xMax, yMin, yMax, PI / 2);
+
+        const baseFn = state.l2Base === 'sin' ? Math.sin : Math.cos;
+        const { l2A: A, l2W: w, l2Phi: phi, l2K: k, l2ShowFive, l2ShowBand } = state;
+
+        // Band & Midline y = k
+        if (l2ShowBand) {
+          mCtx.save();
+          mCtx.beginPath();
+          mCtx.rect(box.x, box.y, box.w, box.h);
+          mCtx.clip();
+
+          const yTop = toPxY(k + Math.abs(A));
+          const yBot = toPxY(k - Math.abs(A));
+          const yMid = toPxY(k);
+
+          mCtx.fillStyle = 'rgba(37, 99, 235, 0.045)';
+          mCtx.fillRect(box.x, yTop, box.w, yBot - yTop);
+
+          mCtx.setLineDash([6, 5]);
+          mCtx.lineWidth = 1.4;
+          mCtx.strokeStyle = '#94A3B8';
+          [yTop, yBot].forEach(yy => {
+            mCtx.beginPath();
+            mCtx.moveTo(box.x, yy);
+            mCtx.lineTo(box.x + box.w, yy);
+            mCtx.stroke();
+          });
+
+          mCtx.strokeStyle = '#D97706';
+          mCtx.lineWidth = 1.6;
+          mCtx.beginPath();
+          mCtx.moveTo(box.x, yMid);
+          mCtx.lineTo(box.x + box.w, yMid);
+          mCtx.stroke();
+          mCtx.restore();
+
+          if (Math.abs(k) > 1e-5) {
+            drawBadge(mCtx, `中线 y = ${formatNum(k)}`, box.x + 74, yMid - 14, '#FFFBEB', '#FCD34D', '#92400E');
+          }
+        }
+
+        // Five-Point Period Highlight
+        if (l2ShowFive) {
+          const xStart = -phi / w;
+          const T = TAU / w;
+          const xEnd = xStart + T;
+          mCtx.save();
+          mCtx.beginPath();
+          mCtx.rect(box.x, box.y, box.w, box.h);
+          mCtx.clip();
+          const pxS = toPxX(xStart);
+          const pxE = toPxX(xEnd);
+          mCtx.fillStyle = 'rgba(14, 165, 233, 0.09)';
+          mCtx.fillRect(pxS, box.y, pxE - pxS, box.h);
+          mCtx.restore();
+        }
+
+        // Parent curve reference (dashed gray)
+        plotCurve(mCtx, box, toPxX, toPxY, xMin, xMax, baseFn, '#94A3B8', 2.0, [6, 5]);
+
+        // Active curve
+        const activeFn = x => A * baseFn(w * x + phi) + k;
+        plotCurve(mCtx, box, toPxX, toPxY, xMin, xMax, activeFn, '#2563EB', 3.4);
+
+        // Five Key Points
+        if (l2ShowFive) {
+          const x0 = -phi / w;
+          const step = (PI / 2) / w;
+          for (let i = 0; i < 5; i++) {
+            const xi = x0 + i * step;
+            if (xi < xMin - 0.1 || xi > xMax + 0.1) continue;
+            const yi = activeFn(xi);
+            const pxi = toPxX(xi), pyi = toPxY(yi);
+            drawPoint(mCtx, pxi, pyi, '#D97706', 6);
+            const yOff = yi >= k ? -20 : 20;
+            drawBadge(mCtx, `(${formatPi(xi)}, ${formatNum(yi)})`, pxi, pyi + yOff, '#FFFFFF', '#F59E0B', '#92400E', '600 11.5px "Cambria Math", sans-serif');
+          }
+        }
+
+        // Interactive Probe Point M
+        const mx = Math.max(xMin, Math.min(xMax, state.l2ProbeX));
+        const my = activeFn(mx);
+        const pmx = toPxX(mx), pmy = toPxY(my);
+        mCtx.save();
+        mCtx.strokeStyle = 'rgba(220, 38, 38, 0.45)';
+        mCtx.setLineDash([4, 4]);
+        mCtx.lineWidth = 1.4;
+        mCtx.beginPath();
+        mCtx.moveTo(pmx, toPxY(0));
+        mCtx.lineTo(pmx, pmy);
+        mCtx.stroke();
+        mCtx.restore();
+        drawPoint(mCtx, pmx, pmy, '#DC2626', 7);
+        drawBadge(mCtx, `M(${formatPi(mx)}, ${my.toFixed(2)})`, pmx, pmy + (my >= 0 ? -24 : 24), '#FEF2F2', '#DC2626', '#991B1B');
+
+        lab2Geom = { box, xMin, xMax, toPxX };
+      }
+
+      // ---------- Render Lab 3: Two Paths Comparison ----------
+      function renderLab3() {
+        mCtx.clearRect(0, 0, W, H);
+        const box = { x: 16, y: 62, w: W - 32, h: H - 78 };
+        const prob = LAB3_PROBLEMS[state.l3ProblemIdx];
+        const steps = prob.routes[state.l3Route];
+        const stepIdx = Math.min(state.l3Step, steps.length - 1);
+        const curStep = steps[stepIdx];
+        const prevStep = steps[Math.max(0, stepIdx - 1)];
+
+        const t = state.l3AnimT;
+        const lerp = (a, b) => a + (b - a) * t;
+        const curA = lerp(prevStep.A, curStep.A);
+        const curW = lerp(prevStep.w, curStep.w);
+        const curPhi = lerp(prevStep.phi, curStep.phi);
+        const curK = lerp(prevStep.k, curStep.k);
+
+        const xMin = -1.5 * PI, xMax = 2.5 * PI;
+        const yMax = Math.max(2.3, prob.targetA + 0.6);
+        const { toPxX, toPxY } = drawCartesianPiGrid(mCtx, box, xMin, xMax, -yMax, yMax, PI / 4);
+        const baseFn = prob.base === 'sin' ? Math.sin : Math.cos;
+
+        // Parent curve (light gray dashed)
+        plotCurve(mCtx, box, toPxX, toPxY, xMin, xMax, baseFn, '#94A3B8', 1.8, [5, 5]);
+
+        // Previous step ghost curve if step > 0
+        if (stepIdx > 0) {
+          plotCurve(mCtx, box, toPxX, toPxY, xMin, xMax,
+            x => prevStep.A * baseFn(prevStep.w * x + prevStep.phi) + prevStep.k,
+            'rgba(5, 150, 105, 0.55)', 2.2, [7, 4]);
+        }
+
+        // Wrong solution comparison curve (Red dashed)
+        if (state.l3ShowWrong) {
+          const wp = prob.wrongParams;
+          plotCurve(mCtx, box, toPxX, toPxY, xMin, xMax,
+            x => wp.A * baseFn(wp.w * x + wp.phi) + wp.k,
+            '#DC2626', 2.8, [7, 5]);
+          const wxMark = prob.base === 'sin' ? (PI / 2 - wp.phi) / wp.w : (-wp.phi) / wp.w;
+          const wyMark = wp.A;
+          drawPoint(mCtx, toPxX(wxMark), toPxY(wyMark), '#DC2626', 5.5);
+          drawBadge(mCtx, '常见错解曲线', toPxX(wxMark), toPxY(wyMark) - 22, '#FEF2F2', '#FCA5A5', '#B91C1C');
+        }
+
+        // Current active curve (Royal Blue)
+        plotCurve(mCtx, box, toPxX, toPxY, xMin, xMax,
+          x => curA * baseFn(curW * x + curPhi) + curK,
+          '#2563EB', 3.5);
+
+        // Shift distance ruler arrow when curStep has shiftArrow
+        if (curStep.shiftArrow) {
+          const sa = curStep.shiftArrow;
+          const yPeak = prob.base === 'sin' ? 1.0 : 1.0;
+          const refBaseX = prob.base === 'sin' ? PI / 2 : 0;
+          // Shift the reference feature point from prevStep to curStep
+          const xFrom = (refBaseX - prevStep.phi) / prevStep.w;
+          const xTo = (refBaseX - curStep.phi) / curStep.w;
+          const pxFrom = toPxX(xFrom), pxTo = toPxX(xTo);
+          const arrowY = toPxY(curStep.A) - 24;
+          drawArrow(mCtx, pxFrom, arrowY, pxTo, arrowY, '#D97706', 2.4, 9);
+          drawPoint(mCtx, pxFrom, toPxY(prevStep.A), '#059669', 5.5);
+          drawPoint(mCtx, pxTo, toPxY(curStep.A), '#2563EB', 6);
+          drawBadge(mCtx, sa.label, (pxFrom + pxTo) / 2, arrowY - 18, '#FFFBEB', '#F59E0B', '#92400E');
+        }
+
+          drawBadge(mCtx, '蓝实线：当前正确步骤 ｜ 绿虚线：上一步 ｜ 红虚线：常见错解', box.x + box.w - 195, box.y + box.h - 18, 'rgba(255,255,255,0.94)', '#E2E8F0', '#475569', '600 12px -apple-system, sans-serif');
+      }
+
+      // ---------- Render Lab 4: Graph Reading & Fitting ----------
+      function renderLab4() {
+        mCtx.clearRect(0, 0, W, H);
+        const box = { x: 16, y: 62, w: W - 32, h: H - 78 };
+        const q = LAB4_QUIZZES[state.l4QuizIdx];
+        const xMin = -PI, xMax = 2 * PI;
+        const maxAbsY = Math.max(3.6, Math.abs(q.k) + q.A + 1.2);
+        const { toPxX, toPxY } = drawCartesianPiGrid(mCtx, box, xMin, xMax, -maxAbsY, maxAbsY, PI / 3);
+        const baseFn = q.base === 'sin' ? Math.sin : Math.cos;
+        const targetFn = x => q.A * baseFn(q.w * x + q.phi) + q.k;
+
+        // Guide mode visual highlights
+        if (state.l4Mode === 'guide') {
+          const stepNum = state.l4GuideStep;
+          if (stepNum >= 1) {
+            mCtx.save();
+            mCtx.beginPath();
+            mCtx.rect(box.x, box.y, box.w, box.h);
+            mCtx.clip();
+            const yTop = toPxY(q.k + q.A);
+            const yBot = toPxY(q.k - q.A);
+            const yMid = toPxY(q.k);
+            mCtx.fillStyle = 'rgba(245, 158, 11, 0.08)';
+            mCtx.fillRect(box.x, yTop, box.w, yBot - yTop);
+            mCtx.setLineDash([6, 4]);
+            mCtx.lineWidth = 1.5;
+            mCtx.strokeStyle = '#D97706';
+            [yTop, yBot].forEach(yy => {
+              mCtx.beginPath(); mCtx.moveTo(box.x, yy); mCtx.lineTo(box.x + box.w, yy); mCtx.stroke();
+            });
+            mCtx.strokeStyle = '#059669';
+            mCtx.beginPath(); mCtx.moveTo(box.x, yMid); mCtx.lineTo(box.x + box.w, yMid); mCtx.stroke();
+            mCtx.restore();
+            drawBadge(mCtx, `y_max=${formatNum(q.k + q.A)}, y_min=${formatNum(q.k - q.A)}`, box.x + 92, yTop - 14, '#FFFBEB', '#F59E0B', '#92400E');
+          }
+          if (stepNum >= 2 && q.points.length >= 2) {
+            const p1 = q.points[0], p2 = q.points[1];
+            const px1 = toPxX(p1.x), px2 = toPxX(p2.x);
+            const ry = toPxY(q.k + q.A) - 34;
+            drawArrow(mCtx, px1, ry, px2, ry, '#7C3AED', 2.2, 8);
+            drawArrow(mCtx, px2, ry, px1, ry, '#7C3AED', 2.2, 8);
+            drawBadge(mCtx, `水平跨度 = ${formatPi(Math.abs(p2.x - p1.x))}`, (px1 + px2) / 2, ry - 18, '#F5F3FF', '#C4B5FD', '#5B21B6');
+          }
+          plotCurve(mCtx, box, toPxX, toPxY, xMin, xMax, targetFn, '#2563EB', 3.4);
+        } else {
+          // Challenge Mode: target is dashed emerald/gray, user attempt is solid blue
+          plotCurve(mCtx, box, toPxX, toPxY, xMin, xMax, targetFn, '#059669', 2.8, [8, 5]);
+          const userFn = x => state.l4UserA * baseFn(state.l4UserW * x + state.l4UserPhi) + state.l4UserK;
+          plotCurve(mCtx, box, toPxX, toPxY, xMin, xMax, userFn, '#2563EB', 3.4);
+          drawBadge(mCtx, '绿虚线：目标图象 ｜ 蓝实线：你的尝试', box.x + 150, box.y + box.h - 18, 'rgba(255,255,255,0.95)', '#CBD5E1', '#334155', '600 12px sans-serif');
+        }
+
+        // Known Points on Graph
+        q.points.forEach(pt => {
+          const px = toPxX(pt.x), py = toPxY(pt.y);
+          drawPoint(mCtx, px, py, '#DC2626', 6.5);
+          const dy = pt.y >= q.k ? -20 : 22;
+          drawBadge(mCtx, pt.label, px, py + dy, '#FFFFFF', '#DC2626', '#991B1B');
+        });
+      }
+
+      // ---------- Master Redraw & UI Sync ----------
+      function redrawAll() {
+        updateHUD();
+        if (state.activeLab === 1) renderLab1();
+        else if (state.activeLab === 2) renderLab2();
+        else if (state.activeLab === 3) renderLab3();
+        else if (state.activeLab === 4) renderLab4();
+      }
+
+      function updateHUD() {
+        const hudDot = document.getElementById('hudDot');
+        const hudMain = document.getElementById('hudMain');
+        const hudSub = document.getElementById('hudSub');
+        const hudHint = document.getElementById('hudHint');
+
+        if (state.activeLab === 1) {
+          hudDot.style.background = '#2563EB';
+          hudMain.textContent = `y = ${state.l1Fn} x`;
+          hudSub.textContent = `θ = ${formatPi(state.l1Theta)} (${Math.round(state.l1Theta * 180 / PI)}°)`;
+          hudHint.textContent = '👆 拖拽左侧单位圆点 P 或右侧曲线';
+        } else if (state.activeLab === 2) {
+          hudDot.style.background = '#2563EB';
+          hudMain.textContent = formatTrigExpr(state.l2Base, state.l2A, state.l2W, state.l2Phi, state.l2K);
+          hudSub.textContent = `T = ${formatPi(TAU / state.l2W)}`;
+          hudHint.textContent = '👆 在曲线上左右拖动红色探针 M 读数';
+        } else if (state.activeLab === 3) {
+          const prob = LAB3_PROBLEMS[state.l3ProblemIdx];
+          const step = prob.routes[state.l3Route][Math.min(state.l3Step, prob.routes[state.l3Route].length - 1)];
+          hudDot.style.background = '#D97706';
+          hudMain.textContent = step.expr;
+          hudSub.textContent = state.l3Route === 'shiftFirst' ? '先平移 → 后伸缩' : '先伸缩 → 后平移';
+          hudHint.textContent = '⚡ 对比红虚线“常见错解”，理解为何先提公因式';
+        } else if (state.activeLab === 4) {
+          const q = LAB4_QUIZZES[state.l4QuizIdx];
+          hudDot.style.background = state.l4Mode === 'guide' ? '#2563EB' : '#059669';
+          hudMain.textContent = state.l4Mode === 'guide'
+            ? (state.l4GuideStep >= 4 ? q.expr : `${q.tag} · 请读图求解析式`)
+            : `${q.tag} · 自主拟合模式`;
+          hudSub.textContent = state.l4Mode === 'guide' && state.l4GuideStep < 4 ? '已隐藏解析式' : q.tag;
+          hudHint.textContent = state.l4Mode === 'guide' ? '逐条点击右侧步骤，画布同步高亮依据' : '拖动右侧滑块让蓝线贴合绿虚线';
+        }
+      }
+
+      // ---------- Lab 1 Bindings ----------
+      const l1PresetsList = [
+        { label: '0', v: 0 },
+        { label: 'π/6', v: PI / 6 },
+        { label: 'π/4', v: PI / 4 },
+        { label: 'π/3', v: PI / 3 },
+        { label: 'π/2', v: PI / 2 },
+        { label: '2π/3', v: 2 * PI / 3 },
+        { label: 'π', v: PI },
+        { label: '3π/2', v: 1.5 * PI },
+        { label: '2π', v: TAU }
+      ];
+
+      function initLab1UI() {
+        const pWrap = document.getElementById('l1Presets');
+        l1PresetsList.forEach(item => {
+          const btn = document.createElement('button');
+          btn.className = 'pill-btn';
+          btn.type = 'button';
+          btn.textContent = item.label;
+          btn.addEventListener('click', () => {
+            stopL1Play();
+            state.l1Theta = item.v;
+            syncLab1UI();
+            redrawAll();
+          });
+          pWrap.appendChild(btn);
+        });
+
+        document.getElementById('lab1FuncGroup').addEventListener('click', e => {
+          const btn = e.target.closest('[data-fn]');
+          if (!btn) return;
+          state.l1Fn = btn.dataset.fn;
+          document.querySelectorAll('#lab1FuncGroup .seg-btn').forEach(b => b.classList.toggle('active', b === btn));
+          syncLab1UI();
+          redrawAll();
+        });
+
+        document.getElementById('l1ThetaSlider').addEventListener('input', e => {
+          stopL1Play();
+          state.l1Theta = parseFloat(e.target.value);
+          syncLab1UI();
+          redrawAll();
+        });
+
+        document.getElementById('l1PlayBtn').addEventListener('click', () => {
+          if (state.l1Playing) stopL1Play();
+          else startL1Play();
+        });
+
+        document.getElementById('l1ResetBtn').addEventListener('click', () => {
+          stopL1Play();
+          state.l1Theta = PI / 3;
+          syncLab1UI();
+          redrawAll();
+        });
+
+        syncLab1UI();
+      }
+
+      let l1Raf = null;
+      function startL1Play() {
+        state.l1Playing = true;
+        document.getElementById('l1PlayBtn').textContent = '⏸ 暂停旋转';
+        let lastTs = performance.now();
+        function tick(now) {
+          if (!state.l1Playing) return;
+          const dt = Math.min(0.05, (now - lastTs) / 1000);
+          lastTs = now;
+          state.l1Theta += dt * 0.9;
+          if (state.l1Theta > TAU) state.l1Theta -= 2 * TAU;
+          syncLab1UI();
+          redrawAll();
+          l1Raf = requestAnimationFrame(tick);
+        }
+        l1Raf = requestAnimationFrame(tick);
+      }
+
+      function stopL1Play() {
+        state.l1Playing = false;
+        if (l1Raf) cancelAnimationFrame(l1Raf);
+        document.getElementById('l1PlayBtn').textContent = '▶ 自动旋转演示';
+      }
+
+      function syncLab1UI() {
+        const th = state.l1Theta;
+        document.getElementById('l1ThetaSlider').value = th;
+        const deg = Math.round((th * 180) / PI);
+        document.getElementById('l1ThetaLabel').textContent = `${formatPi(th)} (${deg}°)`;
+        const ex = exactTrigText(th);
+        document.getElementById('l1SinVal').textContent = ex.sin;
+        document.getElementById('l1CosVal').textContent = ex.cos;
+        document.getElementById('l1TanVal').textContent = ex.tan;
+        document.getElementById('l1PtVal').textContent = `(${Math.cos(th).toFixed(2)}, ${Math.sin(th).toFixed(2)})`;
+
+        document.querySelectorAll('#l1Presets .pill-btn').forEach((btn, idx) => {
+          btn.classList.toggle('active', Math.abs(l1PresetsList[idx].v - th) < 0.02);
+        });
+
+        const props = {
+          sin: '<b>正弦函数 y = sin x 性质：</b>定义域 R，值域 [−1, 1]；最小正周期 2π；奇函数（关于原点对称）；对称轴 x = π/2 + kπ，对称中心 (kπ, 0)（k ∈ Z）。',
+          cos: '<b>余弦函数 y = cos x 性质：</b>定义域 R，值域 [−1, 1]；最小正周期 2π；偶函数（关于 y 轴对称）；对称轴 x = kπ，对称中心 (π/2 + kπ, 0)（k ∈ Z）。',
+          tan: '<b>正切函数 y = tan x 性质：</b>定义域 {x | x ≠ π/2 + kπ, k ∈ Z}，值域 R（无最值！）；最小正周期 <b>π</b>（注意不是 2π）；奇函数；对称中心 (kπ/2, 0)，<b>没有对称轴</b>！'
+        };
+        const traps = {
+          sin: '<b>单位圆记忆法：</b>“横余弦、纵正弦”——圆上动点 P 的纵坐标就是 sin θ（红线），绕一圈纵坐标先升后降，自然展开成正弦波！',
+          cos: '<b>与正弦关系：</b>cos θ 是动点 P 的横坐标（绿线）。把 sin x 向左平移 π/2 就得到 cos x，即 cos x = sin(x + π/2)。',
+          tan: '<b>高频避坑：</b>正切周期是 π 而不是 2π！且对称中心是 (kπ/2, 0)（包含 x = π/2 等渐近线交点），且函数图像只能说在每个开区间 (−π/2+kπ, π/2+kπ) 内单调递增，不能说在整个定义域上递增！'
+        };
+        document.getElementById('l1PropBox').innerHTML = props[state.l1Fn];
+        document.getElementById('l1TrapBox').innerHTML = traps[state.l1Fn];
+      }
+
+      // ---------- Lab 2 Bindings ----------
+      const LAB2_PRESETS = {
+        A: [
+          { label: '−2', v: -2 }, { label: '−1', v: -1 }, { label: '0.5', v: 0.5 },
+          { label: '1', v: 1 }, { label: '2', v: 2 }, { label: '3', v: 3 }
+        ],
+        W: [
+          { label: '0.5', v: 0.5 }, { label: '1', v: 1 }, { label: '2', v: 2 }, { label: '3', v: 3 }
+        ],
+        Phi: [
+          { label: '−π/2', v: -PI / 2 }, { label: '−π/3', v: -PI / 3 }, { label: '−π/6', v: -PI / 6 },
+          { label: '0', v: 0 }, { label: 'π/6', v: PI / 6 }, { label: 'π/3', v: PI / 3 }, { label: 'π/2', v: PI / 2 }
+        ],
+        K: [
+          { label: '−1', v: -1 }, { label: '0', v: 0 }, { label: '1', v: 1 }, { label: '2', v: 2 }
+        ]
+      };
+
+      function initLab2UI() {
+        Object.keys(LAB2_PRESETS).forEach(key => {
+          const row = document.querySelector(`#labPanel2 .pill-row[data-param="${key}"]`);
+          LAB2_PRESETS[key].forEach(item => {
+            const b = document.createElement('button');
+            b.className = 'pill-btn';
+            b.type = 'button';
+            b.textContent = item.label;
+            b.addEventListener('click', () => {
+              state['l2' + key] = item.v;
+              syncLab2UI();
+              redrawAll();
+            });
+            row.appendChild(b);
+          });
+        });
+
+        document.getElementById('l2BaseGroup').addEventListener('click', e => {
+          const btn = e.target.closest('[data-base]');
+          if (!btn) return;
+          state.l2Base = btn.dataset.base;
+          document.querySelectorAll('#l2BaseGroup .seg-btn').forEach(b => b.classList.toggle('active', b === btn));
+          syncLab2UI();
+          redrawAll();
+        });
+
+        document.getElementById('l2ASlider').addEventListener('input', e => {
+          let v = parseFloat(e.target.value);
+          if (Math.abs(v) < 0.1) v = v >= 0 ? 0.5 : -0.5;
+          state.l2A = v;
+          syncLab2UI();
+          redrawAll();
+        });
+        document.getElementById('l2WSlider').addEventListener('input', e => {
+          state.l2W = parseFloat(e.target.value);
+          syncLab2UI();
+          redrawAll();
+        });
+        document.getElementById('l2PhiSlider').addEventListener('input', e => {
+          state.l2Phi = parseFloat(e.target.value);
+          syncLab2UI();
+          redrawAll();
+        });
+        document.getElementById('l2KSlider').addEventListener('input', e => {
+          state.l2K = parseFloat(e.target.value);
+          syncLab2UI();
+          redrawAll();
+        });
+
+        document.getElementById('l2FivePtsToggle').addEventListener('change', e => {
+          state.l2ShowFive = e.target.checked;
+          redrawAll();
+        });
+        document.getElementById('l2BandToggle').addEventListener('change', e => {
+          state.l2ShowBand = e.target.checked;
+          redrawAll();
+        });
+        document.getElementById('l2ResetBtn').addEventListener('click', () => {
+          state.l2A = 1; state.l2W = 1; state.l2Phi = 0; state.l2K = 0;
+          syncLab2UI();
+          redrawAll();
+        });
+
+        syncLab2UI();
+      }
+
+      function syncLab2UI() {
+        document.getElementById('l2ASlider').value = state.l2A;
+        document.getElementById('l2WSlider').value = state.l2W;
+        document.getElementById('l2PhiSlider').value = state.l2Phi;
+        document.getElementById('l2KSlider').value = state.l2K;
+
+        document.getElementById('l2AVal').textContent = formatNum(state.l2A);
+        document.getElementById('l2WVal').textContent = formatNum(state.l2W);
+        document.getElementById('l2PhiVal').textContent = formatPi(state.l2Phi);
+        document.getElementById('l2KVal').textContent = formatNum(state.l2K);
+
+        document.getElementById('l2FormulaMain').textContent = formatTrigExpr(state.l2Base, state.l2A, state.l2W, state.l2Phi, state.l2K);
+        document.getElementById('l2FormulaFactored').textContent = formatFactoredExpr(state.l2Base, state.l2A, state.l2W, state.l2Phi, state.l2K);
+
+        // Sync preset active states
+        Object.keys(LAB2_PRESETS).forEach(key => {
+          const val = state['l2' + key];
+          const row = document.querySelector(`#labPanel2 .pill-row[data-param="${key}"]`);
+          Array.from(row.children).forEach((b, i) => {
+            b.classList.toggle('active', Math.abs(LAB2_PRESETS[key][i].v - val) < 0.02);
+          });
+        });
+
+        const T = TAU / state.l2W;
+        const yMinVal = state.l2K - Math.abs(state.l2A);
+        const yMaxVal = state.l2K + Math.abs(state.l2A);
+        document.getElementById('l2PeriodVal').textContent = formatPi(T);
+        document.getElementById('l2RangeVal').textContent = `[${formatNum(yMinVal)}, ${formatNum(yMaxVal)}]`;
+
+        // Symmetry axis & center
+        const w = state.l2W, phi = state.l2Phi, k = state.l2K;
+        const axisShift = state.l2Base === 'sin' ? (PI / 2 - phi) / w : (-phi) / w;
+        const centerShift = state.l2Base === 'sin' ? (-phi) / w : (PI / 2 - phi) / w;
+        const halfP = PI / w;
+        const axisHead = Math.abs(axisShift) < 1e-5 ? '' : (axisShift > 0 ? `${formatPi(axisShift)} + ` : `${formatPi(axisShift)} + `);
+        const centHead = Math.abs(centerShift) < 1e-5 ? '' : `${formatPi(centerShift)} + `;
+        const stepTerm = Math.abs(halfP - PI) < 1e-5 ? 'kπ' : `${formatPi(halfP).replace('π', '')}kπ`;
+
+        document.getElementById('l2AxisVal').textContent = `x = ${axisHead}${stepTerm}`;
+        document.getElementById('l2CenterVal').textContent = `(${centHead}${stepTerm}, ${formatNum(k)})`;
+
+        let trapMsg = '<b>口诀：</b>振幅 |A| 决定峰谷落差，ω 反比决定周期 T = 2π/ω，平衡位置 y = k。';
+        if (state.l2A < 0) {
+          trapMsg = '<b>⚠️ 注意 A < 0：</b>负号使图象关于中线 y = k <b>上下翻转</b>，单调区间全部颠倒，但振幅仍为 |A| = ' + formatNum(Math.abs(state.l2A)) + '！';
+        } else if (Math.abs(state.l2W - 1) > 0.01 && Math.abs(state.l2Phi) > 0.01) {
+          const dir = state.l2Phi > 0 ? '左' : '右';
+          trapMsg = `<b>防坑重点：</b>由 y = ${state.l2Base}(${formatNum(w)}x) 平移得到本曲线时，须先提公因式 ${formatNum(w)}，实际向${dir}平移 <b>${formatPi(Math.abs(phi / w))}</b>（不是 ${formatPi(Math.abs(phi))}）！`;
+        }
+        document.getElementById('l2TrapBox').innerHTML = trapMsg;
+      }
+
+      // ---------- Lab 3 Bindings ----------
+      function initLab3UI() {
+        const pWrap = document.getElementById('l3ProblemPills');
+        LAB3_PROBLEMS.forEach((p, idx) => {
+          const b = document.createElement('button');
+          b.className = 'pill-btn' + (idx === 0 ? ' active' : '');
+          b.type = 'button';
+          b.textContent = p.label;
+          b.addEventListener('click', () => {
+            stopL3Anim();
+            state.l3ProblemIdx = idx;
+            state.l3Step = 0;
+            state.l3AnimT = 1;
+            syncLab3UI();
+            redrawAll();
+          });
+          pWrap.appendChild(b);
+        });
+
+        document.getElementById('l3RouteGroup').addEventListener('click', e => {
+          const btn = e.target.closest('[data-route]');
+          if (!btn) return;
+          stopL3Anim();
+          state.l3Route = btn.dataset.route;
+          state.l3Step = 0;
+          state.l3AnimT = 1;
+          document.querySelectorAll('#l3RouteGroup .seg-btn').forEach(b => b.classList.toggle('active', b === btn));
+          syncLab3UI();
+          redrawAll();
+        });
+
+        document.getElementById('l3WrongToggle').addEventListener('change', e => {
+          state.l3ShowWrong = e.target.checked;
+          redrawAll();
+        });
+
+        document.getElementById('l3PlayBtn').addEventListener('click', startL3Anim);
+        syncLab3UI();
+      }
+
+      function stopL3Anim() {
+        if (state.l3AnimTimer) {
+          cancelAnimationFrame(state.l3AnimTimer);
+          state.l3AnimTimer = null;
+        }
+      }
+
+      function startL3Anim() {
+        stopL3Anim();
+        const prob = LAB3_PROBLEMS[state.l3ProblemIdx];
+        const steps = prob.routes[state.l3Route];
+        state.l3Step = 1;
+        state.l3AnimT = 0;
+        syncLab3UI();
+
+        let lastTs = performance.now();
+        function tick(now) {
+          const dt = Math.min(0.05, (now - lastTs) / 1000);
+          lastTs = now;
+          state.l3AnimT += dt * 0.75;
+          if (state.l3AnimT >= 1) {
+            if (state.l3Step < steps.length - 1) {
+              state.l3Step++;
+              state.l3AnimT = 0;
+              syncLab3UI();
+            } else {
+              state.l3AnimT = 1;
+              redrawAll();
+              state.l3AnimTimer = null;
+              return;
+            }
+          }
+          redrawAll();
+          state.l3AnimTimer = requestAnimationFrame(tick);
+        }
+        state.l3AnimTimer = requestAnimationFrame(tick);
+      }
+
+      function syncLab3UI() {
+        const prob = LAB3_PROBLEMS[state.l3ProblemIdx];
+        const steps = prob.routes[state.l3Route];
+        document.querySelectorAll('#l3ProblemPills .pill-btn').forEach((b, i) => b.classList.toggle('active', i === state.l3ProblemIdx));
+
+        const list = document.getElementById('l3StepList');
+        list.innerHTML = '';
+        steps.forEach((st, idx) => {
+          const div = document.createElement('div');
+          div.className = 'step-item' + (idx === state.l3Step ? ' active' : '');
+          div.innerHTML = `
+            <div class="step-title"><span>${st.title}</span><span style="color:var(--blue); font-size:12px;">${idx === state.l3Step ? '当前显示' : '点击查看'}</span></div>
+            <div class="step-body"><b>${st.expr}</b><br>${st.desc}</div>
+          `;
+          div.addEventListener('click', () => {
+            stopL3Anim();
+            state.l3Step = idx;
+            state.l3AnimT = 1;
+            syncLab3UI();
+            redrawAll();
+          });
+          list.appendChild(div);
+        });
+
+        if (state.l3ShowWrong) {
+          const wrongCard = document.createElement('div');
+          wrongCard.className = 'step-item error-step';
+          wrongCard.innerHTML = `
+            <div class="step-title" style="color:var(--red);"><span>❌ 常见错解（对应画布红虚线）</span></div>
+            <div class="step-body" style="color:#991B1B;">${prob.wrongDesc}</div>
+          `;
+          list.appendChild(wrongCard);
+        }
+
+        document.getElementById('l3TrapBox').innerHTML = `<b>易错提醒：</b>${prob.trap}`;
+      }
+
+      // ---------- Lab 4 Bindings ----------
+      function initLab4UI() {
+        const qWrap = document.getElementById('l4QuizPills');
+        LAB4_QUIZZES.forEach((q, idx) => {
+          const b = document.createElement('button');
+          b.className = 'pill-btn' + (idx === 0 ? ' active' : '');
+          b.type = 'button';
+          b.textContent = q.tag;
+          b.addEventListener('click', () => {
+            state.l4QuizIdx = idx;
+            state.l4GuideStep = 0;
+            state.l4Reveal = false;
+            resetL4User();
+            syncLab4UI();
+            redrawAll();
+          });
+          qWrap.appendChild(b);
+        });
+
+        document.getElementById('l4ModeGroup').addEventListener('click', e => {
+          const btn = e.target.closest('[data-mode]');
+          if (!btn) return;
+          state.l4Mode = btn.dataset.mode;
+          document.querySelectorAll('#l4ModeGroup .seg-btn').forEach(b => b.classList.toggle('active', b === btn));
+          syncLab4UI();
+          redrawAll();
+        });
+
+        ['A', 'W', 'Phi', 'K'].forEach(key => {
+          document.getElementById(`l4${key}Slider`).addEventListener('input', e => {
+            let v = parseFloat(e.target.value);
+            if (key === 'A' && Math.abs(v) < 0.1) v = v >= 0 ? 0.5 : -0.5;
+            state['l4User' + key] = v;
+            syncLab4ChallengeUI();
+            redrawAll();
+          });
+        });
+
+        document.getElementById('l4ResetUserBtn').addEventListener('click', () => {
+          resetL4User();
+          syncLab4ChallengeUI();
+          redrawAll();
+        });
+
+        document.getElementById('l4RevealBtn').addEventListener('click', () => {
+          const q = LAB4_QUIZZES[state.l4QuizIdx];
+          state.l4UserA = q.A;
+          state.l4UserW = q.w;
+          state.l4UserPhi = q.phi;
+          state.l4UserK = q.k;
+          state.l4Reveal = true;
+          syncLab4ChallengeUI();
+          redrawAll();
+        });
+
+        syncLab4UI();
+      }
+
+      function resetL4User() {
+        state.l4UserA = 1;
+        state.l4UserW = 1;
+        state.l4UserPhi = 0;
+        state.l4UserK = 0;
+        state.l4Reveal = false;
+      }
+
+      function syncLab4ChallengeUI() {
+        const q = LAB4_QUIZZES[state.l4QuizIdx];
+        document.getElementById('l4ASlider').value = state.l4UserA;
+        document.getElementById('l4WSlider').value = state.l4UserW;
+        document.getElementById('l4PhiSlider').value = state.l4UserPhi;
+        document.getElementById('l4KSlider').value = state.l4UserK;
+
+        document.getElementById('l4AVal').textContent = formatNum(state.l4UserA);
+        document.getElementById('l4WVal').textContent = formatNum(state.l4UserW);
+        document.getElementById('l4PhiVal').textContent = formatPi(state.l4UserPhi);
+        document.getElementById('l4KVal').textContent = formatNum(state.l4UserK);
+
+        document.getElementById('l4UserExpr').textContent = '当前尝试：' + formatTrigExpr(q.base, state.l4UserA, state.l4UserW, state.l4UserPhi, state.l4UserK);
+
+        // Compute RMSE across [-PI, 2*PI] so equivalent forms (e.g. A<0 or +2kπ) also match!
+        const baseFn = q.base === 'sin' ? Math.sin : Math.cos;
+        let sqErr = 0;
+        const N = 80;
+        for (let i = 0; i <= N; i++) {
+          const x = -PI + (i / N) * (3 * PI);
+          const yt = q.A * baseFn(q.w * x + q.phi) + q.k;
+          const yu = state.l4UserA * baseFn(state.l4UserW * x + state.l4UserPhi) + state.l4UserK;
+          sqErr += (yt - yu) * (yt - yu);
+        }
+        const rmse = Math.sqrt(sqErr / (N + 1));
+        const banner = document.getElementById('l4SuccessBanner');
+        if (rmse < 0.04) {
+          banner.style.display = 'block';
+          banner.textContent = `🎉 完全吻合！标准答案：${q.expr}`;
+        } else {
+          banner.style.display = 'none';
+        }
+      }
+
+      function syncLab4UI() {
+        const q = LAB4_QUIZZES[state.l4QuizIdx];
+        document.querySelectorAll('#l4QuizPills .pill-btn').forEach((b, i) => b.classList.toggle('active', i === state.l4QuizIdx));
+        document.getElementById('l4QuestionPrompt').textContent = state.l4Mode === 'guide'
+          ? q.prompt
+          : `【拟合挑战】观察画布上的绿色目标曲线与红色关键点，拖动滑块凑出相同的 ${q.base === 'sin' ? '正弦' : '余弦'} 型函数！`;
+
+        const guideBox = document.getElementById('l4GuideBox');
+        const chalBox = document.getElementById('l4ChallengeBox');
+        if (state.l4Mode === 'guide') {
+          guideBox.style.display = 'flex';
+          chalBox.style.display = 'none';
+          guideBox.innerHTML = '';
+          q.steps.forEach((st, idx) => {
+            const stepNum = idx + 1;
+            const isShown = stepNum <= state.l4GuideStep;
+            const div = document.createElement('div');
+            div.className = 'step-item' + (stepNum === state.l4GuideStep ? ' active' : '');
+            div.innerHTML = `
+              <div class="step-title">
+                <span>${st.title}</span>
+                <span style="color:var(--blue); font-size:12px;">${isShown ? '已展开' : '点击揭晓'}</span>
+              </div>
+              ${isShown ? `<div class="step-body">${st.body}</div>` : ''}
+            `;
+            div.addEventListener('click', () => {
+              state.l4GuideStep = (state.l4GuideStep === stepNum) ? stepNum - 1 : stepNum;
+              syncLab4UI();
+              redrawAll();
+            });
+            guideBox.appendChild(div);
+          });
+        } else {
+          guideBox.style.display = 'none';
+          chalBox.style.display = 'flex';
+          syncLab4ChallengeUI();
+        }
+      }
+
+      // ---------- Canvas Pointer Interaction (Drag Point P / Probe M) ----------
+      mathCanvas.addEventListener('pointerdown', e => {
+        if (state.penMode) return;
+        const rect = mathCanvas.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+
+        if (state.activeLab === 1 && lab1Geom) {
+          stopL1Play();
+          const { circleCx, circleCy, rightBox } = lab1Geom;
+          if (x < rightBox.x - 10) {
+            state.l1DragTarget = 'circle';
+            updateL1FromCircle(x, y);
+          } else {
+            state.l1DragTarget = 'curve';
+            updateL1FromCurve(x);
+          }
+          mathCanvas.classList.add('dragging');
+          mathCanvas.setPointerCapture(e.pointerId);
+        } else if (state.activeLab === 2 && lab2Geom) {
+          state.l2Dragging = true;
+          updateL2FromPointer(x);
+          mathCanvas.classList.add('dragging');
+          mathCanvas.setPointerCapture(e.pointerId);
+        }
+      });
+
+      mathCanvas.addEventListener('pointermove', e => {
+        if (state.penMode) return;
+        const rect = mathCanvas.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+
+        if (state.activeLab === 1 && state.l1DragTarget) {
+          if (state.l1DragTarget === 'circle') updateL1FromCircle(x, y);
+          else updateL1FromCurve(x);
+        } else if (state.activeLab === 2 && state.l2Dragging) {
+          updateL2FromPointer(x);
+        }
+      });
+
+      mathCanvas.addEventListener('pointerup', e => {
+        state.l1DragTarget = null;
+        state.l2Dragging = false;
+        mathCanvas.classList.remove('dragging');
+        if (mathCanvas.hasPointerCapture(e.pointerId)) {
+          mathCanvas.releasePointerCapture(e.pointerId);
+        }
+      });
+
+      function updateL1FromCircle(px, py) {
+        if (!lab1Geom) return;
+        const dx = px - lab1Geom.circleCx;
+        const dy = lab1Geom.circleCy - py;
+        let ang = Math.atan2(dy, dx);
+        if (ang < 0) ang += TAU;
+        state.l1Theta = ang;
+        syncLab1UI();
+        redrawAll();
+      }
+
+      function updateL1FromCurve(px) {
+        if (!lab1Geom) return;
+        const { rightBox, xMin, xMax } = lab1Geom;
+        const ratio = Math.max(0, Math.min(1, (px - rightBox.x) / rightBox.w));
+        state.l1Theta = xMin + ratio * (xMax - xMin);
+        syncLab1UI();
+        redrawAll();
+      }
+
+      function updateL2FromPointer(px) {
+        if (!lab2Geom) return;
+        const { box, xMin, xMax } = lab2Geom;
+        const ratio = Math.max(0, Math.min(1, (px - box.x) / box.w));
+        state.l2ProbeX = xMin + ratio * (xMax - xMin);
+        redrawAll();
+      }
+
+      // ---------- Annotation Pen Layer ----------
+      function redrawAnnotations() {
+        aCtx.clearRect(0, 0, W, H);
+        state.strokes.forEach(st => {
+          if (st.pts.length < 2) return;
+          aCtx.save();
+          aCtx.strokeStyle = st.color;
+          aCtx.lineWidth = st.width;
+          aCtx.lineCap = 'round';
+          aCtx.lineJoin = 'round';
+          aCtx.beginPath();
+          aCtx.moveTo(st.pts[0].x, st.pts[0].y);
+          for (let i = 1; i < st.pts.length; i++) {
+            aCtx.lineTo(st.pts[i].x, st.pts[i].y);
+          }
+          aCtx.stroke();
+          aCtx.restore();
+        });
+      }
+
+      function togglePenMode() {
+        state.penMode = !state.penMode;
+        document.getElementById('penToggleBtn').classList.toggle('active', state.penMode);
+        document.getElementById('penToggleBtn').querySelector('span').textContent = state.penMode ? '👆 返回交互模式' : '✏️ 圈画批注';
+        annCanvas.classList.toggle('active', state.penMode);
+        document.getElementById('penToolbar').classList.toggle('visible', state.penMode);
+      }
+
+      annCanvas.addEventListener('pointerdown', e => {
+        if (!state.penMode) return;
+        const rect = annCanvas.getBoundingClientRect();
+        const pt = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+        state.currentStroke = { color: state.penColor, width: state.penWidth, pts: [pt] };
+        state.strokes.push(state.currentStroke);
+        annCanvas.setPointerCapture(e.pointerId);
+      });
+
+      annCanvas.addEventListener('pointermove', e => {
+        if (!state.penMode || !state.currentStroke) return;
+        const rect = annCanvas.getBoundingClientRect();
+        state.currentStroke.pts.push({ x: e.clientX - rect.left, y: e.clientY - rect.top });
+        redrawAnnotations();
+      });
+
+      annCanvas.addEventListener('pointerup', e => {
+        state.currentStroke = null;
+        if (annCanvas.hasPointerCapture(e.pointerId)) {
+          annCanvas.releasePointerCapture(e.pointerId);
+        }
+      });
+
+      document.getElementById('penToggleBtn').addEventListener('click', togglePenMode);
+      document.getElementById('btnExitPen').addEventListener('click', togglePenMode);
+      document.getElementById('btnUndoPen').addEventListener('click', () => {
+        state.strokes.pop();
+        redrawAnnotations();
+      });
+      document.getElementById('btnClearPen').addEventListener('click', () => {
+        state.strokes = [];
+        redrawAnnotations();
+      });
+      document.querySelectorAll('#penToolbar [data-pen-color]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.penColor = btn.dataset.penColor;
+          state.penWidth = parseFloat(btn.dataset.penWidth);
+          document.querySelectorAll('#penToolbar [data-pen-color]').forEach(b => b.classList.toggle('active', b === btn));
+        });
+      });
+
+      // ---------- Tab Navigation ----------
+      document.getElementById('navTabs').addEventListener('click', e => {
+        const btn = e.target.closest('[data-lab]');
+        if (!btn) return;
+        const nextLab = parseInt(btn.dataset.lab, 10);
+        if (nextLab !== 1) stopL1Play();
+        if (nextLab !== 3) stopL3Anim();
+        state.activeLab = nextLab;
+        document.querySelectorAll('#navTabs .tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+        document.querySelectorAll('.panel-section').forEach((sec, i) => sec.classList.toggle('active', i + 1 === nextLab));
+        redrawAll();
+      });
+
+      // ---------- Init ----------
+      initLab1UI();
+      initLab2UI();
+      initLab3UI();
+      initLab4UI();
+      resizeCanvases();
+    })();
+  </script>
+</body>
+</html>
