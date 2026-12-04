@@ -238,12 +238,14 @@
     .card-inequality { --accent: #9a4fd1; --accent-border: rgba(154, 79, 209, 0.45); --accent-soft: rgba(154, 79, 209, 0.10); --accent-tint: rgba(154, 79, 209, 0.10); }
     .card-set        { --accent: #15936e; --accent-border: rgba(21, 147, 110, 0.45); --accent-soft: rgba(21, 147, 110, 0.10); --accent-tint: rgba(21, 147, 110, 0.10); }
     .card-log        { --accent: #c73a5c; --accent-border: rgba(199, 58, 92, 0.45);  --accent-soft: rgba(199, 58, 92, 0.10);  --accent-tint: rgba(199, 58, 92, 0.10); }
+    .card-trig       { --accent: #0891b2; --accent-border: rgba(8, 145, 178, 0.45);  --accent-soft: rgba(8, 145, 178, 0.10);  --accent-tint: rgba(8, 145, 178, 0.10); }
     @media (prefers-color-scheme: dark) {
       .card-mechanism  { --accent: #f08a55; }
       .card-function   { --accent: #6ea1ff; }
       .card-inequality { --accent: #c08cf0; }
       .card-set        { --accent: #4cc9a0; }
       .card-log        { --accent: #f07a96; }
+      .card-trig       { --accent: #38bdf8; }
       .card { --accent-soft: rgba(255, 255, 255, 0.05); }
     }
 
@@ -384,7 +386,7 @@
         <h1>我的交互工具箱<span class="dot"></span></h1>
         <p class="subtitle">选择一个交互器，点击卡片进入全屏交互操作</p>
       </div>
-      <div class="counter"><b id="toolCount">4</b>个交互器</div>
+      <div class="counter"><b id="toolCount">6</b>个交互器</div>
     </header>
 
     <main class="grid">
@@ -474,6 +476,24 @@
         </div>
         <div class="card-foot">
           <span class="tag">函数 · 指对</span>
+          <span class="go">进入 <span class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
+        </div>
+      </a>
+
+      <!-- 三角函数图像与变换交互器入口 -->
+      <a class="card card-trig" href="sjhs.html">
+        <div class="card-top">
+          <span class="icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6.5" cy="12" r="3.5"/><path d="M10 12c1.2-5 2.4-5 3.6 0s2.4 5 3.6 0 2.2-4.5 3.3 0"/></svg>
+          </span>
+          <span class="idx"></span>
+        </div>
+        <div class="card-body">
+          <h3>三角函数图像与变换</h3>
+          <p>单位圆生成、四参数变换、路径对比与由图求式</p>
+        </div>
+        <div class="card-foot">
+          <span class="tag">函数 · 三角</span>
           <span class="go">进入 <span class="arrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
         </div>
       </a>
